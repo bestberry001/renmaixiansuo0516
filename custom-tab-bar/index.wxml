@@ -1,0 +1,45 @@
+<view class="tab-bar">
+  <view class="tab-bar-border"></view>
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="tab-bar-item {{selected === index ? 'active' : ''}}"
+    data-path="{{item.pagePath}}"
+    data-index="{{index}}"
+    bindtap="switchTab"
+  >
+    <view class="tab-icon-wrap">
+      <!-- Home icon -->
+      <view wx:if="{{item.icon === 'home'}}" class="tab-icon">
+        <view class="icon-home {{selected === index ? 'active' : ''}}">
+          <view class="icon-home-roof"></view>
+          <view class="icon-home-body"></view>
+        </view>
+      </view>
+      <!-- Clue icon -->
+      <view wx:if="{{item.icon === 'clue'}}" class="tab-icon">
+        <view class="icon-clue {{selected === index ? 'active' : ''}}">
+          <view class="icon-clue-doc"></view>
+          <view class="icon-clue-line c1"></view>
+          <view class="icon-clue-line c2"></view>
+          <view class="icon-clue-line c3"></view>
+        </view>
+      </view>
+      <view wx:if="{{item.icon === 'service'}}" class="tab-icon">
+        <view class="icon-service {{selected === index ? 'active' : ''}}">
+          <view class="icon-service-band"></view>
+          <view class="icon-service-pad L"></view>
+          <view class="icon-service-pad R"></view>
+        </view>
+      </view>
+      <!-- My icon -->
+      <view wx:if="{{item.icon === 'my'}}" class="tab-icon">
+        <view class="icon-my {{selected === index ? 'active' : ''}}">
+          <view class="icon-my-head"></view>
+          <view class="icon-my-body"></view>
+        </view>
+      </view>
+    </view>
+    <text class="tab-label">{{item.name}}</text>
+  </view>
+</view>

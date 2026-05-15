@@ -1,0 +1,122 @@
+<view class="page">
+  <!-- Hero banner -->
+  <view class="hero">
+    <text class="hero-tag">平台合作</text>
+    <text class="hero-title">让每一条人脉</text>
+    <text class="hero-title accent">都成为生意</text>
+    <text class="hero-sub">人脉变现宝 · 全行业转介绍平台</text>
+  </view>
+
+  <!-- Value propositions -->
+  <view class="value-wrap">
+    <view class="value-title">✨ 为什么选择我们</view>
+    <view class="value-grid">
+      <view class="value-card">
+        <text class="value-icon">📣</text>
+        <text class="value-name">精准人脉网络</text>
+        <text class="value-desc">遍布各行业的真实推荐人，覆盖目标客户群体</text>
+      </view>
+      <view class="value-card">
+        <text class="value-icon">💰</text>
+        <text class="value-name">效果付费模式</text>
+        <text class="value-desc">签约才结算赏金，零前置成本，ROI 清晰可控</text>
+      </view>
+      <view class="value-card">
+        <text class="value-icon">📊</text>
+        <text class="value-name">实时进度追踪</text>
+        <text class="value-desc">线索从提交到签约全程可视，数据透明无黑箱</text>
+      </view>
+      <view class="value-card">
+        <text class="value-icon">🔒</text>
+        <text class="value-name">数据安全合规</text>
+        <text class="value-desc">微信生态原生开发，客户信息加密存储保护</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Stats bar -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-num">500+</text>
+      <text class="stat-label">注册推荐人</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-num">100%</text>
+      <text class="stat-label">赏金按时兑付</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-num">多行业</text>
+      <text class="stat-label">覆盖场景</text>
+    </view>
+  </view>
+
+  <!-- Form card -->
+  <view class="form-card">
+    <view class="form-header">
+      <text class="form-title">申请合作</text>
+      <text class="form-sub">填写以下信息，我们会在1个工作日内联系您</text>
+    </view>
+
+    <view class="form-field">
+      <text class="field-label required">公司 / 品牌名称</text>
+      <input
+        class="field-input"
+        placeholder="请输入公司或品牌名称"
+        placeholder-style="color:#C4C4D4"
+        value="{{form.company}}"
+        bindinput="onInput"
+        data-key="company"
+        maxlength="50"
+      />
+    </view>
+
+    <view class="form-field">
+      <text class="field-label required">联系人手机号</text>
+      <input
+        class="field-input"
+        type="number"
+        placeholder="请输入手机号"
+        placeholder-style="color:#C4C4D4"
+        value="{{form.phone}}"
+        bindinput="onInput"
+        data-key="phone"
+        maxlength="11"
+      />
+    </view>
+
+    <view class="form-field">
+      <text class="field-label required">合作类型</text>
+      <view class="type-options">
+        <view
+          wx:for="{{coopTypes}}"
+          wx:key="*this"
+          class="type-opt {{form.coopType === item ? 'active' : ''}}"
+          bindtap="selectType"
+          data-val="{{item}}"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view class="form-field">
+      <text class="field-label">备注（选填）</text>
+      <textarea
+        class="field-textarea"
+        placeholder="描述您的项目或合作需求..."
+        placeholder-style="color:#C4C4D4;font-size:28rpx"
+        value="{{form.remark}}"
+        bindinput="onInput"
+        data-key="remark"
+        maxlength="200"
+        auto-height
+      />
+    </view>
+
+    <button class="submit-btn {{submitting ? 'loading' : ''}}" bindtap="submit" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '提交合作申请 →'}}
+    </button>
+  </view>
+
+  <view style="height: 60rpx"></view>
+</view>

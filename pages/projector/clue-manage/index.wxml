@@ -1,0 +1,92 @@
+<view class="page">
+  <view class="header">
+    <text class="header-title">{{projectName}}</text>
+    <text class="header-sub">线索管理 · {{clueList.length}} 条记录</text>
+  </view>
+
+  <view class="clue-list">
+    <view wx:for="{{clueList}}" wx:key="_id" class="clue-item">
+      <view class="clue-main">
+        <view class="clue-left">
+          <text class="clue-name">{{item.customerName}}</text>
+          <text class="clue-phone">{{item.displayPhone}}</text>
+        </view>
+        <view class="clue-right">
+          <view class="progress-tag" style="background:{{item.progressInfo.color || '#BDBDCE'}}22;color:{{item.progressInfo.color || '#BDBDCE'}}">
+            {{item.progressInfo.label || '待跟进'}}
+          </view>
+          <text class="clue-time">{{item.displayTime}}</text>
+        </view>
+      </view>
+      <view wx:if="{{item.feedback}}" class="clue-feedback">
+        <text class="feedback-preview">{{item.feedback}}</text>
+      </view>
+      <button class="update-btn" data-clue="{{item}}" bindtap="openUpdate">更新进度</button>
+    </view>
+
+    <view wx:if="{{!loading && clueList.length === 0}}" class="empty-state">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无线索</text>
+    </view>
+  </view>
+
+  <!-- Update panel -->
+  <view wx:if="{{showUpdatePanel}}" class="overlay" bindtap="closeUpdate">
+    <view class="update-sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-title">更新线索进度</view>
+      <text class="sheet-sub">{{currentClue.customerName}} · {{currentClue.displayPhone}}</text>
+
+      <!-- Progress options -->
+      <view class="progress-groups">
+        <view class="progress-group-title">正常进度</view>
+        <view class="progress-chips">
+          <view
+            wx:for="{{progressOptions}}"
+            wx:key="key"
+            wx:if="{{item.type === 'normal'}}"
+            class="progress-chip {{selectedProgress === item.key ? 'selected' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="selectProgress"
+          >{{item.label}}</view>
+        </view>
+        <view class="progress-group-title danger">终止节点</view>
+        <view class="progress-chips">
+          <view
+            wx:for="{{progressOptions}}"
+            wx:key="key"
+            wx:if="{{item.type === 'terminate'}}"
+            class="progress-chip terminate {{selectedProgress === item.key ? 'selected' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="selectProgress"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <!-- Feedback templates -->
+      <view class="template-title">反馈话术模板</view>
+      <view class="template-list">
+        <view
+          wx:for="{{feedbackTemplates}}"
+          wx:key="key"
+          class="template-item {{selectedTemplateIdx === index ? 'selected' : ''}}"
+          data-idx="{{index}}"
+          bindtap="selectTemplate"
+        >{{item.label}}</view>
+      </view>
+
+      <!-- Feedback text -->
+      <textarea
+        class="feedback-input"
+        placeholder="选择模板或手动填写反馈内容"
+        placeholder-style="color:#BDBDCE"
+        value="{{feedbackText}}"
+        bindinput="onInputFeedback"
+        auto-height
+        maxlength="500"
+      />
+
+      <button class="submit-update-btn" bindtap="submitUpdate">确认更新</button>
+    </view>
+  </view>
+</view>

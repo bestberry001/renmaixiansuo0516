@@ -1,0 +1,129 @@
+<view class="page" wx:if="{{clue}}">
+  <!-- Header card -->
+  <view class="hero-card">
+    <view class="hero-top">
+      <view class="customer-avatar">{{clue.avatarLetter}}</view>
+      <view class="hero-info">
+        <text wx:if="{{clue.displayName}}" class="customer-name">{{clue.displayName}}</text>
+        <text class="customer-phone">{{clue.displayPhone}}</text>
+      </view>
+      <view class="bounty-chip" style="background:{{clue.bountyStatusInfo.color}}22;color:{{clue.bountyStatusInfo.color}}">
+        <text class="bounty-amount">¥{{clue.bountyAmount}}</text>
+        <text class="bounty-status">{{clue.bountyStatusInfo.label}}</text>
+      </view>
+    </view>
+    <view class="hero-meta">
+      <view class="meta-item">
+        <text class="meta-label">所属项目</text>
+        <text class="meta-val">{{clue.projectName}}</text>
+      </view>
+      <view class="meta-item">
+        <text class="meta-label">提交时间</text>
+        <text class="meta-val">{{clue.displayTime}}</text>
+      </view>
+      <view class="meta-item" wx:if="{{clue.customerRemark}}">
+        <text class="meta-label">备注</text>
+        <text class="meta-val">{{clue.customerRemark}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{clue.isRevoked}}" class="revoked-banner">
+    <text class="revoked-title">已撤销线索</text>
+    <text class="revoked-desc">赏金不生效。客户若改主意，可在项目页重新留资。</text>
+  </view>
+
+  <!-- Terminated banner -->
+  <view wx:if="{{clue.isTerminated}}" class="terminated-banner">
+    <view class="term-icon-wrap">❌</view>
+    <view class="term-body">
+      <text class="term-title">线索已终结</text>
+      <text class="term-stage">终结原因：{{clue.progressInfo.label || '项目方已标记'}}</text>
+    </view>
+  </view>
+
+  <!-- Progress track -->
+  <view class="section-card" wx:if="{{!clue.isTerminated && !clue.isRevoked}}">
+    <view class="section-head">
+      <text class="section-title">📊 跟进进度</text>
+      <view class="current-badge" style="background:{{clue.progressColor}}22;color:{{clue.progressColor}}">
+        {{clue.progressLabel}}
+      </view>
+    </view>
+    <!-- Horizontal progress bar -->
+    <view class="progress-track">
+      <view wx:for="{{progressNodes}}" wx:key="key" wx:for-item="node"
+        class="progress-node {{index < currentNodeIndex ? 'done' : index === currentNodeIndex ? 'current' : 'future'}}">
+        <view wx:if="{{index > 0}}" class="connector {{index <= currentNodeIndex ? 'done' : ''}}"></view>
+        <view class="node-dot">
+          <text class="node-icon">{{index < currentNodeIndex ? '✓' : index === currentNodeIndex ? node.icon : '·'}}</text>
+        </view>
+        <text class="node-label">{{node.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Termination stage progress (for terminated) -->
+  <view class="section-card" wx:if="{{clue.isTerminated}}">
+    <view class="section-head">
+      <text class="section-title">📊 跟进记录</text>
+    </view>
+    <view class="progress-track">
+      <view wx:for="{{progressNodes}}" wx:key="key" wx:for-item="node"
+        class="progress-node {{index < currentNodeIndex ? 'done' : index === currentNodeIndex ? 'terminated-node' : 'future'}}">
+        <view wx:if="{{index > 0}}" class="connector {{index < currentNodeIndex ? 'done' : ''}}"></view>
+        <view class="node-dot {{index === currentNodeIndex ? 'term-dot' : ''}}">
+          <text class="node-icon">{{index < currentNodeIndex ? '✓' : index === currentNodeIndex ? '✕' : '·'}}</text>
+        </view>
+        <text class="node-label">{{node.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Feedback / Rejection reason -->
+  <view class="section-card" wx:if="{{clue.feedback}}">
+    <view class="section-head">
+      <text class="section-title">{{clue.isTerminated ? '❌ 拒绝/终结原因' : '💬 项目方反馈'}}</text>
+      <text class="feedback-time">{{clue.displayFeedbackTime}}</text>
+    </view>
+    <view class="feedback-bubble {{clue.isTerminated ? 'rejected' : ''}}">
+      <text class="feedback-text">{{clue.feedback}}</text>
+    </view>
+  </view>
+
+  <!-- No feedback yet (only when not terminated and no feedback) -->
+  <view class="section-card" wx:if="{{!clue.feedback && !clue.isTerminated && !clue.isRevoked}}">
+    <view class="no-feedback">
+      <text class="no-feedback-icon">⏰</text>
+      <text class="no-feedback-text">项目方尚未反馈，请耐心等待</text>
+    </view>
+  </view>
+
+  <view class="revoke-action" wx:if="{{canHunterRevoke || canDeleteClue}}">
+    <view wx:if="{{canHunterRevoke}}" class="revoke-action-btn" bindtap="onRevokeClue">撤销线索</view>
+    <view wx:if="{{canDeleteClue}}" class="revoke-action-btn delete-clue" bindtap="onDeleteClue">删除记录</view>
+  </view>
+
+  <!-- Validity footer -->
+  <view class="validity-bar {{clue.isRevoked ? 'revoked' : clue.isTerminated ? 'terminated' : clue.progress === 'signed' ? 'success' : isExpired ? 'expired' : remainDays <= 3 ? 'warn' : ''}}">
+    <text class="validity-icon">
+      {{clue.isRevoked ? '↩' : clue.isTerminated ? '❌' : clue.progress === 'signed' ? '🎉' : isExpired ? '⌛' : remainDays <= 3 ? '⚠️' : '⏱'}}
+    </text>
+    <text class="validity-text">
+      {{clue.isRevoked ? '您已主动撤销，本条不计赏金'
+        : clue.isTerminated ? '线索已终结，赏金不生效'
+        : clue.progress === 'signed' ? '已成功签约，赏金生效 🎉'
+        : isExpired ? '线索已过期'
+        : '线索有效期：剩余 ' + remainDays + ' 天'}}
+    </text>
+  </view>
+</view>
+
+<view wx:else class="loading-page">
+  <!-- Skeleton for clue detail -->
+  <view class="detail-skeleton">
+    <view class="sk-hero shimmer"></view>
+    <view class="sk-section shimmer"></view>
+    <view class="sk-section shimmer" style="height:200rpx"></view>
+  </view>
+</view>

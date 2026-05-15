@@ -1,0 +1,50 @@
+<view class="page">
+  <view class="header-banner">
+    <view class="header-icon">🔗</view>
+    <text class="header-title">短链接工具</text>
+    <text class="header-sub">去除追踪参数，生成简洁链接</text>
+  </view>
+
+  <view class="card input-card">
+    <view class="card-label">原始链接</view>
+    <textarea
+      class="url-input"
+      placeholder="粘贴需要处理的长链接"
+      placeholder-style="color:#BDBDCE"
+      value="{{inputUrl}}"
+      bindinput="onInputUrl"
+      auto-height
+      maxlength="2000"
+    />
+    <view class="input-actions">
+      <button class="btn-clear" bindtap="clearInput" wx:if="{{inputUrl}}">清空</button>
+    </view>
+  </view>
+
+  <button class="convert-btn {{inputUrl ? '' : 'disabled'}}" bindtap="convert" disabled="{{!inputUrl}}">
+    ✨ 一键生成短链接
+  </button>
+
+  <view class="card result-card" wx:if="{{resultUrl}}">
+    <view class="result-label">处理后的链接</view>
+    <view class="result-url-wrap">
+      <text class="result-url" selectable>{{resultUrl}}</text>
+    </view>
+    <view class="result-actions">
+      <button class="btn-copy" open-type="contact" bindtap="copyResult">📋 复制链接</button>
+    </view>
+    <view class="result-tip" wx:if="{{removedCount > 0}}">
+      <text class="tip-text">已清除 {{removedCount}} 个追踪参数</text>
+    </view>
+    <view class="result-tip clean" wx:else>
+      <text class="tip-text">链接本身无追踪参数，已原样输出</text>
+    </view>
+  </view>
+
+  <view class="tips-card">
+    <view class="tips-title">💡 使用说明</view>
+    <view class="tips-item">· 自动清除 utm_*、from、share_id 等常见追踪参数</view>
+    <view class="tips-item">· 适合短信、微信群等场景，链接更简洁</view>
+    <view class="tips-item">· 不修改原始域名和核心路径</view>
+  </view>
+</view>

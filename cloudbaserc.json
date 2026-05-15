@@ -1,0 +1,26 @@
+{
+  "envId": "xiansuobao-7gz68w1qba1adda0",
+  "functionRoot": "./cloudfunctions",
+  "functions": [
+    { "name": "user-init", "config": { "timeout": 20 } },
+    { "name": "project-list", "config": { "timeout": 10 } },
+    { "name": "project-detail", "config": { "timeout": 10 } },
+    { "name": "clue-add", "config": { "timeout": 10 } },
+    { "name": "share-lead", "config": { "timeout": 25 } },
+    { "name": "share-scene", "config": { "timeout": 20 } },
+    { "name": "clue-update", "config": { "timeout": 10 } },
+    { "name": "clue-list", "config": { "timeout": 10 } },
+    { "name": "clue-revoke", "config": { "timeout": 10 } },
+    { "name": "clue-delete", "config": { "timeout": 10 } },
+    { "name": "bounty-summary", "config": { "timeout": 15 } },
+    { "name": "settlement-add", "config": { "timeout": 10 } },
+    { "name": "settlement-account", "config": { "timeout": 10 } },
+    { "name": "settlement-audit", "config": { "timeout": 10 } },
+    { "name": "clue-expire", "config": { "timeout": 60, "triggers": [{ "name": "dailyExpire", "type": "timer", "config": "0 0 2 * * * *" }] } },
+    { "name": "data-purge", "config": { "timeout": 300 } }
+  ],
+  "hosting": {
+    "cloudPath": "/admin",
+    "localPath": "./admin"
+  }
+}

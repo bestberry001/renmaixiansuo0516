@@ -1,0 +1,181 @@
+<view class="page" wx:if="{{!loading && project}}">
+
+  <!-- ===== HERO ===== -->
+  <view class="hero">
+    <view class="hero-bg">
+      <image wx:if="{{project.coverImage}}" class="hero-img" src="{{project.coverImage}}" mode="aspectFill" />
+      <view wx:else class="hero-gradient">
+        <!-- Decorative circles -->
+        <view class="hero-deco-c1"></view>
+        <view class="hero-deco-c2"></view>
+        <view class="hero-deco-c3"></view>
+        <!-- Large faded type label -->
+        <text class="hero-deco-type">{{project.type || '项目'}}</text>
+      </view>
+      <view class="hero-scrim"></view>
+    </view>
+    <view class="hero-content">
+      <view class="hero-type-pill">{{project.type || '项目'}}</view>
+      <text class="hero-name">{{project.name}}</text>
+
+      <!-- Bounty info bar -->
+      <view class="hero-bounty-bar">
+        <view class="bounty-left">
+          <text class="bounty-sign">¥</text>
+          <text class="bounty-amount">{{project.bounty}}</text>
+          <text class="bounty-meta">/ 条 · 签约生效</text>
+        </view>
+        <view class="bounty-right">
+          <view class="meta-pill">📅 {{project.validDays || 30}}天有效</view>
+          <view wx:if="{{project.clueCount > 0}}" class="meta-pill hot">🔥 {{project.clueCount}}人推荐</view>
+        </view>
+      </view>
+
+      <!-- Target customer: integrated in hero -->
+      <view wx:if="{{project.targetCustomer}}" class="hero-target-row">
+        <text class="hero-target-label">🎯 目标客户：</text>
+        <text class="hero-target-text">{{project.targetCustomer}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== CONTINUOUS PANEL ===== -->
+  <view class="panel">
+
+    <!-- 图文介绍: swiper + text together -->
+    <view wx:if="{{(project.content && project.content.images && project.content.images.length > 0) || (project.content && project.content.text)}}">
+      <view class="label-row">
+        <view class="label-bar"></view>
+        <text class="label-text">项目介绍</text>
+      </view>
+      <view wx:if="{{project.content.images && project.content.images.length > 0}}" class="swiper-wrap">
+        <swiper
+          class="media-swiper"
+          indicator-dots="{{project.content.images.length > 1}}"
+          indicator-color="rgba(255,255,255,0.45)"
+          indicator-active-color="#FF6B35"
+          autoplay interval="3500"
+          bindchange="onSwiperChange"
+        >
+          <swiper-item wx:for="{{project.content.images}}" wx:key="*this">
+            <image
+              class="media-img"
+              src="{{item}}"
+              mode="aspectFill"
+              bindtap="previewImage"
+              data-src="{{item}}"
+            />
+          </swiper-item>
+        </swiper>
+        <view wx:if="{{project.content.images.length > 1}}" class="swiper-counter">
+          {{currentImageIndex + 1}}/{{project.content.images.length}}
+        </view>
+      </view>
+      <view wx:if="{{project.content && project.content.text}}" class="text-block">
+        <text class="intro-text">{{project.content.text}}</text>
+      </view>
+    </view>
+
+    <!-- Hairline -->
+    <view class="hairline"></view>
+
+    <!-- Video: standalone card -->
+    <view wx:if="{{project.content && project.content.video}}" class="video-card">
+      <view class="label-row">
+        <view class="label-bar purple"></view>
+        <text class="label-text">视频介绍</text>
+      </view>
+      <view class="video-wrap">
+        <video
+          class="media-video"
+          src="{{project.content.video}}"
+          title="{{project.name}}"
+          poster="{{project.coverImage}}"
+          controls show-fullscreen-btn show-play-btn enable-progress-gesture
+          object-fit="cover"
+        />
+      </view>
+    </view>
+    <view wx:if="{{project.content && project.content.video}}" class="hairline"></view>
+
+    <!-- Bounty rules -->
+    <view class="bounty-block">
+      <view class="label-row">
+        <view class="label-bar gold"></view>
+        <text class="label-text">赏金说明</text>
+      </view>
+      <view class="rule-row">
+        <view class="rule-dot green"></view>
+        <text class="rule-text">签约后赏金生效，单条 <text class="rule-em">¥{{project.bounty}}</text></text>
+      </view>
+      <view class="rule-row">
+        <view class="rule-dot green"></view>
+        <text class="rule-text">线下银行转账，安全可靠</text>
+      </view>
+      <view class="rule-row">
+        <view class="rule-dot warn"></view>
+        <text class="rule-text">线索有效期 <text class="rule-em">{{project.validDays || 30}} 天</text>，过期不计赏金</text>
+      </view>
+      <view class="rule-row">
+        <view class="rule-dot warn"></view>
+        <text class="rule-text">同项目同一客户电话仅可提交一次</text>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- ===== BOTTOM BAR ===== -->
+  <view class="bottom-bar" id="bottomActionBar">
+    <button class="btn-share" bindtap="openSharePanel">🔗 分享</button>
+    <button class="btn-submit" bindtap="goSubmitClue">提交客户线索</button>
+  </view>
+
+  <!-- ===== SHARE SHEET ===== -->
+  <view wx:if="{{showSharePanel}}" class="overlay" bindtap="closeSharePanel">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <text class="sheet-title">分享此项目</text>
+      <text class="sheet-subtitle">配置分享参数，转发给潜在客户</text>
+      <view class="sheet-option">
+        <view class="sheet-opt-info">
+          <text class="sheet-opt-label">展示赏金金额</text>
+          <text class="sheet-opt-desc">让对方看到 ¥{{project.bounty}} 的推荐赏金</text>
+        </view>
+        <view class="toggle {{shareShowBounty ? 'on' : ''}}" bindtap="toggleShowBounty">
+          <view class="toggle-dot"></view>
+        </view>
+      </view>
+      <view class="sheet-option">
+        <view class="sheet-opt-info">
+          <text class="sheet-opt-label">需要对方留资授权</text>
+          <text class="sheet-opt-desc">客户授权手机号后自动生成线索</text>
+        </view>
+        <view class="toggle {{shareNeedPhone ? 'on' : ''}}" bindtap="toggleNeedPhone">
+          <view class="toggle-dot"></view>
+        </view>
+      </view>
+      <view class="sheet-tags">
+        <view class="stag {{shareShowBounty ? 'active' : ''}}">{{shareShowBounty ? '✓ 显示赏金' : '隐藏赏金'}}</view>
+        <view class="stag {{shareNeedPhone ? 'active' : ''}}">{{shareNeedPhone ? '✓ 需留资' : '仅浏览'}}</view>
+      </view>
+      <view class="sheet-actions">
+        <button class="sheet-btn share" open-type="share">立即分享</button>
+        <button class="sheet-btn poster" bindtap="goSharePoster">生成海报</button>
+      </view>
+    </view>
+  </view>
+
+</view>
+
+<view wx:if="{{loading}}" class="loading-page">
+  <view class="spin"></view>
+</view>
+<view wx:if="{{!loading && !project}}" class="empty-state">
+  <text class="empty-icon">📭</text>
+  <text class="empty-text">项目不存在或已下架</text>
+</view>
+
+<login-sheet
+  id="loginSheet"
+  bind:success="onLoginSuccess"
+/>

@@ -1,0 +1,73 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/clue/list/index",
+    "pages/service/index",
+    "pages/my/index"
+  ],
+  "subpackages": [
+    {
+      "root": "packageA",
+      "pages": [
+        "pages/profile/index",
+        "pages/project/detail/index",
+        "pages/clue/add/index",
+        "pages/clue/detail/index",
+        "pages/share/index",
+        "pages/share-poster/index",
+        "pages/bounty/index",
+        "pages/settlement/add/index",
+        "pages/settlement/account/index",
+        "pages/projector/index",
+        "pages/projector/clue-manage/index",
+        "pages/projector/settlement-audit/index",
+        "pages/tools/short-url/index",
+        "pages/help/index",
+        "pages/cooperation/index"
+      ]
+    }
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#7A7A9D",
+    "selectedColor": "#FF6B35",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/clue/list/index",
+        "text": "线索"
+      },
+      {
+        "pagePath": "pages/service/index",
+        "text": "客服"
+      },
+      {
+        "pagePath": "pages/my/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#1C1C3D",
+    "navigationBarTitleText": "人脉变现宝",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F4F6FA",
+    "enablePullDownRefresh": false
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "requiredPrivateInfos": [],
+  "plugins": {
+    "contactPlugin": {
+      "version": "1.4.3",
+      "provider": "wx104a1a20c3f81ec2"
+    }
+  }
+}

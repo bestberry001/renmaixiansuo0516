@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "提交线索",
+  "navigationBarBackgroundColor": "#1C1C3D",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "login-sheet": "/components/login-sheet/index"
+  }
+}

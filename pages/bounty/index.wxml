@@ -1,0 +1,167 @@
+<view class="page">
+  <view wx:if="{{!historyMode}}" class="total-banner">
+    <view class="banner-header">
+      <text class="total-label">可提现余额</text>
+    </view>
+    <view class="total-amount-row">
+      <text class="total-unit">¥</text>
+      <text class="total-num">{{totalAvailable}}</text>
+    </view>
+    <view wx:if="{{totalPending > 0}}" class="pending-banner-tip">
+      <text class="pending-banner-icon">⏳</text>
+      <text class="pending-banner-text">¥{{totalPending}} 审核中</text>
+    </view>
+    <text class="banner-tip">各项目赏金已汇总 单次最低提现80元 最高2000元。</text>
+    <text wx:if="{{totalEarned > 0}}" class="banner-formula">未打款 ¥{{totalUnpaid}} = 可提现 ¥{{totalAvailable}}<text wx:if="{{totalPending > 0}}"> + 审核 ¥{{totalPending}}</text></text>
+    <button
+      wx:if="{{totalAvailable >= 80}}"
+      class="settle-primary-btn"
+      bindtap="goSettleGlobal"
+    >申请提现</button>
+    <view class="total-sub-row">
+      <view class="sub-item">
+        <text class="sub-num">¥{{totalEarned}}</text>
+        <text class="sub-label">累计获得</text>
+      </view>
+      <view class="sub-divider"></view>
+      <view class="sub-item sub-item-tap" bindtap="goSettlementHistory">
+        <text class="sub-num">¥{{totalSettled}}</text>
+        <text class="sub-label">已打款 ›</text>
+      </view>
+      <view class="sub-divider"></view>
+      <view class="sub-item">
+        <text class="sub-num">{{summaryList.length}}</text>
+        <text class="sub-label">合作项目</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!historyMode}}" class="list-wrap">
+    <view class="section-title-bar">
+      <text class="section-icon">📊</text>
+      <text class="section-title">项目来源</text>
+      <text class="section-sub">仅展示</text>
+    </view>
+
+    <view wx:if="{{summaryList.length > 0}}">
+      <view wx:for="{{summaryList}}" wx:key="projectId" class="project-bounty-card">
+        <view class="pbc-header">
+          <view class="project-tag-row">
+            <view class="project-color-tag">项目</view>
+            <text class="pbc-name">{{item.projectName}}</text>
+          </view>
+          <view class="pbc-per-bounty">
+            <text class="per-bounty-label">单条赏金 </text>
+            <text class="per-bounty-val">¥{{item.bountyPerClue}}</text>
+          </view>
+        </view>
+
+        <view class="pbc-stats">
+          <view class="pbc-stat">
+            <view class="stat-icon-wrap blue">📋</view>
+            <text class="pbc-stat-num">{{item.signedCount}}</text>
+            <text class="pbc-stat-label">已签约</text>
+          </view>
+          <view class="pbc-stat">
+            <view class="stat-icon-wrap gold">💰</view>
+            <text class="pbc-stat-num gold">¥{{item.totalEarned}}</text>
+            <text class="pbc-stat-label">累计赏金</text>
+          </view>
+          <view class="pbc-stat">
+            <view class="stat-icon-wrap green">✅</view>
+            <text class="pbc-stat-num green">¥{{item.availableToSettle}}</text>
+            <text class="pbc-stat-label">可提(项)</text>
+          </view>
+          <view class="pbc-stat">
+            <view class="stat-icon-wrap gray">🏦</view>
+            <text class="pbc-stat-num muted">¥{{item.settledAmount}}</text>
+            <text class="pbc-stat-label">已打款</text>
+          </view>
+        </view>
+
+        <view wx:if="{{item.pendingAmount > 0}}" class="pending-hint">
+          <text class="pending-hint-icon">⏳</text>
+          <view class="pending-hint-content">
+            <text class="pending-hint-title">审核占用</text>
+            <text class="pending-hint-sub">¥{{item.pendingAmount}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!loading && summaryList.length === 0}}" class="empty-state">
+      <text class="empty-icon">💰</text>
+      <text class="empty-title">暂无赏金记录</text>
+      <text class="empty-sub">提交线索并等待客户签约，赏金将自动生效</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!historyMode && (allTransactions.length > 0)}}" class="list-wrap list-wrap-fund">
+    <view class="section-title-bar">
+      <text class="section-icon">💎</text>
+      <text class="section-title">赏金明细</text>
+      <text class="section-sub">最新在前</text>
+    </view>
+
+    <view wx:if="{{projectFilterOptions.length > 2}}" class="tx-filter-bar">
+      <view
+        wx:for="{{projectFilterOptions}}"
+        wx:key="key"
+        class="tx-filter-chip {{filterProject === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="setTransactionFilter"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="tx-list">
+      <view wx:for="{{filteredTransactions}}" wx:key="clueId" class="tx-item" bindtap="goClueDetail" data-id="{{item.clueId}}">
+        <view class="tx-avatar">{{item.displayName ? item.displayName[0] : '?'}}</view>
+        <view class="tx-body">
+          <view class="tx-title-row">
+            <text class="tx-customer">{{item.displayName}}</text>
+            <text class="tx-amount">¥{{item.bountyAmount}}</text>
+          </view>
+          <view class="tx-meta-row">
+            <text class="tx-project">📌 {{item.projectName}}</text>
+          </view>
+          <view class="tx-time-row">
+            <text class="tx-time-text">{{item.displayDate}}</text>
+          </view>
+        </view>
+        <view class="tx-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{historyMode}}" id="settlementDetailSection" class="list-wrap">
+    <view class="section-title-bar">
+      <text class="section-icon">💸</text>
+      <text class="section-title">结算明细</text>
+      <text wx:if="{{settlementList.length > 0}}" class="section-sub">共 {{settlementList.length}} 笔</text>
+    </view>
+    <view wx:if="{{!loading && settlementList.length === 0 && historyMode}}" class="empty-state">
+      <text class="empty-icon">📃</text>
+      <text class="empty-title">暂无结算记录</text>
+    </view>
+
+    <view class="settle-history-list">
+      <view wx:for="{{settlementList}}" wx:key="_id" class="settle-history-item">
+        <view class="shi-left">
+          <view class="shi-status-dot {{item.status}}"></view>
+          <view class="shi-content">
+            <text class="shi-project">赏金池提现</text>
+            <text class="shi-meta">{{item.displayDate}}</text>
+            <text class="shi-pay">打款方式：{{item.payTypeLabel || '—'}}</text>
+            <text wx:if="{{item.rejectReason}}" class="shi-reject-reason">驳回：{{item.rejectReason}}</text>
+          </view>
+        </view>
+        <view class="shi-right">
+          <text class="shi-amount">¥{{item.amount}}</text>
+          <view class="shi-status-badge {{item.status}}">{{item.statusLabel}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-wrap"><text>加载中...</text></view>
+</view>

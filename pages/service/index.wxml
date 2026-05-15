@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="hero-zone">
+    <view class="hero-wrap">
+      <image class="hero-img" src="/assets/service-hero.png" mode="scaleToFill" lazy-load="{{false}}" />
+    </view>
+  </view>
+  <view class="btn-dock">
+    <view class="btn btn-consult" bindtap="onConsult">咨询客服</view>
+    <view class="wecom-stack">
+      <view class="wecom-pulse"></view>
+      <view class="wecom-face">
+        <view class="wecom-face-inner">
+          <view class="wecom-badge">企微</view>
+          <text class="wecom-face-title">添加企微</text>
+        </view>
+      </view>
+      <view class="wecom-hit">
+        <wecom-contact-cell
+          plugid="45c9f564a52b3b0d13ca447af168b2d0"
+          styleType="{{1}}"
+        />
+      </view>
+    </view>
+  </view>
+</view>

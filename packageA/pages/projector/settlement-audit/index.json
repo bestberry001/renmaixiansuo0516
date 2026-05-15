@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "结算审核",
+  "navigationBarBackgroundColor": "#1C1C3D",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}

@@ -1,0 +1,387 @@
+.page { background: #F4F6FA; min-height: 100vh; padding-bottom: 60rpx; }
+
+.total-banner {
+  background: linear-gradient(160deg, #1C1C3D 0%, #2D2D6E 65%, #3D3D8E 100%);
+  padding: 48rpx 36rpx 60rpx;
+  text-align: center;
+}
+.banner-header { margin-bottom: 16rpx; }
+.total-label { font-size: 26rpx; color: rgba(255,255,255,0.6); }
+
+.total-amount-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+.total-unit { font-size: 40rpx; font-weight: 700; color: #FFB800; }
+.total-num { font-size: 100rpx; font-weight: 900; color: #FFB800; line-height: 1; }
+.total-note { font-size: 22rpx; color: rgba(255,184,0,0.7); align-self: center; }
+
+.pending-banner-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  background: rgba(255,184,0,0.15);
+  border: 1rpx solid rgba(255,184,0,0.3);
+  border-radius: 50rpx;
+  padding: 10rpx 28rpx;
+  margin: 0 auto 16rpx;
+}
+.pending-banner-icon { font-size: 26rpx; }
+.pending-banner-text { font-size: 24rpx; color: #FFB800; font-weight: 600; }
+
+.banner-tip {
+  display: block;
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.45);
+  margin: 0 24rpx 12rpx;
+  line-height: 1.4;
+}
+.banner-formula {
+  display: block;
+  font-size: 22rpx;
+  color: rgba(255,184,0,0.85);
+  margin: 0 20rpx 20rpx;
+  line-height: 1.45;
+  text-align: center;
+}
+.settle-primary-btn {
+  width: 86%;
+  margin: 0 auto 20rpx;
+  display: block;
+  background: linear-gradient(90deg, #FF6B35, #FF9500);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 700;
+  border-radius: 50rpx;
+  padding: 22rpx;
+  border: none;
+}
+.settle-primary-btn::after { border: none; }
+
+.total-sub-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 32rpx;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50rpx;
+  padding: 18rpx 44rpx;
+  border: 1rpx solid rgba(255,255,255,0.1);
+  margin-top: 4rpx;
+}
+.sub-item { display: flex; flex-direction: column; align-items: center; gap: 4rpx; }
+.sub-item-tap { position: relative; }
+.sub-num { font-size: 32rpx; font-weight: 800; color: #FFFFFF; }
+.sub-label { font-size: 20rpx; color: rgba(255,255,255,0.5); }
+.sub-divider { width: 2rpx; height: 44rpx; background: rgba(255,255,255,0.15); }
+
+/* List */
+.list-wrap { padding: 20rpx 24rpx; margin-top: -28rpx; }
+.section-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 16rpx 4rpx 24rpx;
+  border-bottom: none;
+}
+.section-icon { font-size: 36rpx; }
+.section-title { font-size: 34rpx; font-weight: 800; color: #1C1C3D; flex: 1; }
+.section-sub { font-size: 26rpx; color: #BDBDCE; font-weight: 500; }
+
+/* Project bounty card */
+.project-bounty-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 0;
+  margin-bottom: 24rpx;
+  box-shadow: 0 6rpx 28rpx rgba(28,28,61,0.1);
+  overflow: hidden;
+}
+
+.pbc-header {
+  padding: 24rpx 28rpx 20rpx;
+  border-bottom: 2rpx solid #F4F6FA;
+}
+.project-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 10rpx;
+}
+.project-color-tag {
+  background: linear-gradient(135deg, #FF6B35, #FF4D00);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 700;
+  padding: 4rpx 14rpx;
+  border-radius: 50rpx;
+  flex-shrink: 0;
+}
+.pbc-name { font-size: 30rpx; font-weight: 700; color: #1C1C3D; flex: 1; }
+.pbc-per-bounty { display: flex; align-items: center; gap: 4rpx; }
+.per-bounty-label { font-size: 22rpx; color: #7A7A9D; }
+.per-bounty-val { font-size: 28rpx; font-weight: 800; color: #FF6B35; }
+
+/* Stats grid */
+.pbc-stats {
+  display: flex;
+  padding: 24rpx 16rpx;
+  gap: 8rpx;
+}
+.pbc-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  background: #F8F9FC;
+  border-radius: 16rpx;
+  padding: 16rpx 8rpx;
+}
+.stat-icon-wrap { font-size: 28rpx; margin-bottom: 4rpx; }
+.pbc-stat-num { font-size: 26rpx; font-weight: 800; color: #1C1C3D; }
+.pbc-stat-num.gold { color: #FFB800; }
+.pbc-stat-num.green { color: #00C48C; }
+.pbc-stat-num.muted { color: #7A7A9D; }
+.pbc-stat-label { font-size: 18rpx; color: #BDBDCE; text-align: center; }
+
+/* Pending audit hint (inside project card) */
+.pending-hint {
+  margin: 0 24rpx 20rpx;
+  background: linear-gradient(135deg, #FFF8E6, #FFF4D6);
+  border-radius: 12rpx;
+  padding: 18rpx 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  border: 2rpx solid rgba(255,184,0,0.35);
+}
+.pending-hint-icon { font-size: 32rpx; flex-shrink: 0; }
+.pending-hint-content { display: flex; flex-direction: column; gap: 4rpx; }
+.pending-hint-title { font-size: 26rpx; font-weight: 700; color: #7A4A00; }
+.pending-hint-sub { font-size: 22rpx; color: #B87800; }
+
+/* Available hint */
+.available-hint {
+  margin: 0 24rpx 20rpx;
+  background: linear-gradient(135deg, #FFF8E6, #FFF0D6);
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2rpx solid rgba(255,184,0,0.3);
+}
+.available-hint-text { font-size: 24rpx; color: #7A4A00; }
+.available-hint-amount { font-size: 32rpx; font-weight: 900; color: #FFB800; }
+
+/* Settle button */
+.settle-btn {
+  display: block;
+  margin: 0 24rpx 28rpx;
+  width: calc(100% - 48rpx);
+  height: 96rpx;
+  background: linear-gradient(135deg, #FF6B35, #FF4D00);
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 700;
+  border-radius: 20rpx;
+  border: none;
+  box-shadow: 0 8rpx 28rpx rgba(255,107,53,0.4);
+  line-height: 96rpx;
+}
+.settle-btn::after { border: none; }
+.settle-btn.disabled {
+  background: linear-gradient(135deg, #E0E0E8, #D0D0D8);
+  color: #BDBDCE;
+  box-shadow: none;
+}
+/* Pending state button (审核中) - amber toned */
+.settle-btn[disabled]:not(.disabled) {
+  background: linear-gradient(135deg, #FFF3CD, #FFE69C);
+  color: #856404;
+  box-shadow: 0 4rpx 16rpx rgba(255,184,0,0.2);
+}
+
+/* Empty */
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 100rpx 60rpx; }
+.empty-icon { font-size: 100rpx; opacity: 0.4; margin-bottom: 24rpx; }
+.empty-title { font-size: 30rpx; font-weight: 700; color: #7A7A9D; }
+.empty-sub { font-size: 24rpx; color: #BDBDCE; margin-top: 12rpx; text-align: center; }
+
+.loading-wrap { text-align: center; padding: 40rpx; color: #BDBDCE; }
+
+/* ===== Transaction detail section ===== */
+.tx-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+.tx-filter-chip {
+  padding: 8rpx 24rpx;
+  border-radius: 50rpx;
+  font-size: 24rpx;
+  color: #7A7A9D;
+  background: #F4F6FA;
+  border: 2rpx solid transparent;
+}
+.tx-filter-chip.active {
+  background: #FFF0EB;
+  color: #FF6B35;
+  border-color: #FF6B35;
+  font-weight: 700;
+}
+
+.tx-list { display: flex; flex-direction: column; gap: 16rpx; }
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(28,28,61,0.06);
+}
+.tx-item:active { background: #F8F9FC; }
+.tx-arrow {
+  font-size: 36rpx;
+  color: #BDBDCE;
+  flex-shrink: 0;
+  margin-left: 4rpx;
+}
+.tx-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF6B35, #FFB800);
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tx-body { flex: 1; min-width: 0; }
+.tx-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+.tx-customer { font-size: 28rpx; font-weight: 700; color: #1C1C3D; }
+.tx-amount { font-size: 28rpx; font-weight: 800; color: #1C1C3D; }
+.fund-detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx 20rpx;
+  margin-bottom: 8rpx;
+}
+.fund-detail-i { font-size: 22rpx; color: #7A7A9D; }
+.fund-detail-i.em { color: #00C48C; font-weight: 700; }
+.tx-meta-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+.tx-project { font-size: 22rpx; color: #7A7A9D; flex: 1; }
+.tx-time-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.tx-time-icon { font-size: 22rpx; }
+.tx-time-text { font-size: 22rpx; color: #BDBDCE; flex: 1; }
+.tx-status-badge {
+  display: inline-flex;
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 3rpx 14rpx;
+  border-radius: 50rpx;
+}
+.tx-status-badge.earned { background: #E6FBF5; color: #00C48C; }
+.tx-status-badge.settled { background: #E6F0FF; color: #3498DB; }
+
+/* ===== Settlement history section ===== */
+.settle-history-list { display: flex; flex-direction: column; gap: 16rpx; }
+
+.settle-history-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(28,28,61,0.06);
+  gap: 20rpx;
+}
+
+.shi-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.shi-status-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 10rpx;
+}
+.shi-status-dot.pending  { background: #FFB800; }
+.shi-status-dot.approved { background: #3498DB; }
+.shi-status-dot.settled  { background: #00C48C; }
+.shi-status-dot.rejected { background: #FF4D4F; }
+
+.shi-content { flex: 1; min-width: 0; }
+.shi-project {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1C1C3D;
+  margin-bottom: 8rpx;
+}
+.shi-meta { display: block; font-size: 22rpx; color: #9A9AB0; }
+.shi-pay { display: block; font-size: 22rpx; color: #7A7A9D; margin-top: 6rpx; }
+.shi-reject-reason {
+  display: block;
+  font-size: 22rpx;
+  color: #FF4D4F;
+  margin-top: 8rpx;
+  background: #FFF2F2;
+  border-radius: 8rpx;
+  padding: 8rpx 12rpx;
+}
+
+.shi-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.shi-amount {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #1C1C3D;
+}
+
+.shi-status-badge {
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 4rpx 16rpx;
+  border-radius: 50rpx;
+}
+.shi-status-badge.pending  { background: #FFF8E6; color: #B87800; }
+.shi-status-badge.approved { background: #EBF5FF; color: #3498DB; }
+.shi-status-badge.settled  { background: #E6FBF5; color: #00A876; }
+.shi-status-badge.rejected { background: #FFF2F2; color: #FF4D4F; }

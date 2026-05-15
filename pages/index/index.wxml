@@ -1,0 +1,179 @@
+<view class="page">
+  <view class="header">
+    <view class="header-inner">
+      <view class="header-brand">
+        <text class="header-logo">💎</text>
+        <view class="header-text-block">
+          <view class="header-title-row">
+            <text class="header-title">人脉变现宝</text>
+            <text class="header-tag">报名+转介绍神器</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Content -->
+  <view class="content">
+
+    <!-- Onboarding guide card – always visible -->
+    <view class="guide-card">
+      <view class="guide-header">
+        <text class="guide-badge">新手攻略</text>
+        <text class="guide-tagline">4步轻松变现人脉</text>
+      </view>
+      <view class="guide-grid">
+        <view class="guide-item">
+          <view class="guide-num">1</view>
+          <view class="guide-item-body">
+            <text class="guide-item-title">选项目</text>
+            <text class="guide-item-desc">查看赏金金额</text>
+          </view>
+        </view>
+        <view class="guide-item">
+          <view class="guide-num">2</view>
+          <view class="guide-item-body">
+            <text class="guide-item-title">推客户</text>
+            <text class="guide-item-desc">提交或转发留资</text>
+          </view>
+        </view>
+        <view class="guide-item">
+          <view class="guide-num">3</view>
+          <view class="guide-item-body">
+            <text class="guide-item-title">跟进签约</text>
+            <text class="guide-item-desc">实时查看进度</text>
+          </view>
+        </view>
+        <view class="guide-item">
+          <view class="guide-num">4</view>
+          <view class="guide-item-body">
+            <text class="guide-item-title">申请结算</text>
+            <text class="guide-item-desc">联系项目方结算</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Section title & sort -->
+    <view class="section-title">
+      <text class="section-title-text">🔥 热门项目</text>
+      <view class="sort-wrap">
+        <view class="sort-btn" bindtap="toggleSortMenu">
+          <text class="sort-label">{{sortBy === 'bounty' ? '按赏金' : '按时间'}}</text>
+          <text class="sort-arrow {{sortMenuOpen ? 'up' : ''}}">▾</text>
+        </view>
+        <view wx:if="{{sortMenuOpen}}" class="sort-dropdown">
+          <view
+            class="sort-opt {{sortBy === 'time' ? 'active' : ''}}"
+            bindtap="onSortSelect"
+            data-sort="time"
+          >按发布时间</view>
+          <view
+            class="sort-opt {{sortBy === 'bounty' ? 'active' : ''}}"
+            bindtap="onSortSelect"
+            data-sort="bounty"
+          >按赏金大小</view>
+        </view>
+      </view>
+    </view>
+
+    <scroll-view wx:if="{{tagList.length > 0}}" scroll-x class="tag-scroll">
+      <view class="tag-list">
+        <view
+          class="tag-item {{activeTag === '' ? 'active' : ''}}"
+          bindtap="onTagTap"
+          data-tag=""
+        >全部</view>
+        <view
+          wx:for="{{tagList}}"
+          wx:key="*this"
+          class="tag-item {{activeTag === item ? 'active' : ''}}"
+          bindtap="onTagTap"
+          data-tag="{{item}}"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- Skeleton loading -->
+    <view wx:if="{{loading && projectList.length === 0}}" class="project-list">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this" class="skeleton-card">
+        <view class="skeleton-cover shimmer"></view>
+        <view class="skeleton-body">
+          <view class="skeleton-line w80 shimmer"></view>
+          <view class="skeleton-line w60 shimmer"></view>
+          <view class="skeleton-line w40 shimmer"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Project list -->
+    <view wx:if="{{projectList.length > 0}}" class="project-list">
+      <view
+        wx:for="{{projectList}}"
+        wx:key="_id"
+        class="project-card"
+        bindtap="goDetail"
+        data-id="{{item._id}}"
+      >
+        <!-- Cover image area -->
+        <view class="card-cover">
+          <image
+            wx:if="{{item.coverImage}}"
+            class="cover-img"
+            src="{{item.coverImage}}"
+            mode="widthFix"
+            lazy-load
+          />
+          <view wx:else class="cover-gradient cover-gradient-{{index % 3}}"></view>
+          <!-- Bounty badge overlay -->
+          <view class="cover-bounty-badge">
+            <text class="cover-bounty-unit">¥</text>
+            <text class="cover-bounty-num">{{item.bounty}}</text>
+            <text class="cover-bounty-label">/条</text>
+          </view>
+          <!-- Type badge -->
+          <view class="cover-type-badge">{{item.type}}</view>
+          <!-- Social proof badge -->
+          <view wx:if="{{item.clueCount > 0}}" class="cover-social-badge">
+            🔥 {{item.clueCount}}人已推荐
+          </view>
+        </view>
+
+        <!-- Card body -->
+        <view class="card-body-wrap">
+          <text class="project-name">{{item.name}}</text>
+          <view class="card-desc">{{item.desc || '点击查看项目详情，开始赚取赏金'}}</view>
+          <view class="card-footer">
+            <view class="card-target-row">
+              <text class="target-label">🎯</text>
+              <text class="target-text">{{item.targetCustomer || '详情见项目介绍'}}</text>
+            </view>
+            <view class="card-go-btn">查看 ›</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Load more (only when already have data) -->
+    <view wx:if="{{loading && projectList.length > 0}}" class="loading-wrap">
+      <text>加载中...</text>
+    </view>
+    <view wx:elif="{{!hasMore && projectList.length > 0}}" class="no-more">
+      <text>— 已显示全部项目 —</text>
+    </view>
+
+    <!-- Empty (only show after load completes) -->
+    <view wx:if="{{!loading && projectList.length === 0}}" class="empty-state">
+      <view class="empty-illustration">
+        <text class="empty-illus-icon">💎</text>
+        <view class="empty-illus-circle"></view>
+      </view>
+      <text class="empty-text">暂无项目</text>
+      <text class="empty-sub">{{keyword ? '换个关键词试试' : '项目方正在发布中，敬请期待'}}</text>
+      <text class="empty-guide">下拉刷新获取最新项目</text>
+    </view>
+  </view>
+
+  <!-- Tab bar placeholder -->
+  <view style="height: calc(100rpx + env(safe-area-inset-bottom))"></view>
+</view>

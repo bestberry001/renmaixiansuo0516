@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "wecom-contact-cell": "plugin://contactPlugin/cell"
+  },
+  "navigationBarTitleText": "客服",
+  "navigationBarBackgroundColor": "#1C1C3D",
+  "navigationBarTextStyle": "white",
+  "disableScroll": true
+}

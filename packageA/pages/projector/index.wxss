@@ -1,0 +1,28 @@
+.page { background: #F4F6FA; min-height: 100vh; padding-bottom: 60rpx; }
+.header { background: linear-gradient(160deg, #1C1C3D, #2D2D6E); padding: 40rpx 36rpx; }
+.header-title { display: block; font-size: 40rpx; font-weight: 800; color: #FFFFFF; margin-bottom: 8rpx; }
+.header-sub { font-size: 24rpx; color: rgba(255,255,255,0.6); }
+.quick-actions { display: flex; gap: 20rpx; padding: 24rpx; background: #FFFFFF; box-shadow: 0 2rpx 12rpx rgba(28,28,61,0.05); }
+.quick-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12rpx; padding: 24rpx 16rpx; background: #F8F9FC; border-radius: 20rpx; }
+.quick-icon { font-size: 44rpx; width: 80rpx; height: 80rpx; display: flex; align-items: center; justify-content: center; border-radius: 20rpx; }
+.quick-icon.orange { background: #FFF0EB; }
+.quick-label { font-size: 26rpx; font-weight: 600; color: #1C1C3D; }
+.section-title-bar { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 32rpx 16rpx; }
+.section-title { font-size: 30rpx; font-weight: 700; color: #1C1C3D; }
+.section-sub { font-size: 22rpx; color: #BDBDCE; }
+.project-list { padding: 0 24rpx; display: flex; flex-direction: column; gap: 16rpx; }
+.project-manage-card { background: #FFFFFF; border-radius: 20rpx; padding: 28rpx; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2rpx 12rpx rgba(28,28,61,0.05); }
+.pmc-left { display: flex; align-items: center; gap: 20rpx; flex: 1; }
+.status-dot { width: 16rpx; height: 16rpx; border-radius: 50%; flex-shrink: 0; }
+.status-dot.online { background: #00C48C; box-shadow: 0 0 8rpx rgba(0,196,140,0.5); }
+.status-dot.offline { background: #BDBDCE; }
+.pmc-info { flex: 1; }
+.pmc-name { display: block; font-size: 30rpx; font-weight: 700; color: #1C1C3D; margin-bottom: 6rpx; }
+.pmc-type { font-size: 24rpx; color: #7A7A9D; }
+.pmc-right { display: flex; align-items: center; gap: 12rpx; }
+.pmc-status { font-size: 22rpx; color: #00C48C; }
+.pmc-arrow { font-size: 40rpx; color: #BDBDCE; }
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 100rpx 60rpx; }
+.empty-icon { font-size: 100rpx; opacity: 0.4; margin-bottom: 24rpx; }
+.empty-text { font-size: 30rpx; font-weight: 700; color: #7A7A9D; }
+.empty-sub { font-size: 24rpx; color: #BDBDCE; margin-top: 12rpx; }

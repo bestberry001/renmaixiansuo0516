@@ -1,0 +1,43 @@
+<view class="page">
+  <view class="head">
+    <text class="head-title">结算收款信息</text>
+    <text class="head-sub">用于赏金提现，请与收款码实名一致。单次申请结算满80元起。</text>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <text class="label">收款实名</text>
+      <input class="input" placeholder="须与微信/支付宝实名一致" value="{{realName}}" bindinput="onRealName" />
+    </view>
+    <view class="field">
+      <text class="label">收款手机号</text>
+      <input class="input" type="number" maxlength="11" placeholder="11位手机号" value="{{settlementPhone}}" bindinput="onPhone" />
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="sec-title">微信收款码</text>
+    <view class="qr" bindtap="uploadWx">
+      <image wx:if="{{wxTemp}}" src="{{wxTemp}}" class="qr-img" mode="aspectFit" />
+      <block wx:else>
+        <text class="qr-icon">{{uploadingWx ? '…' : '＋'}}</text>
+        <text class="qr-hint">{{uploadingWx ? '上传中' : '点击上传'}}</text>
+      </block>
+    </view>
+    <text wx:if="{{wxTemp}}" class="re" bindtap="uploadWx">重新上传</text>
+  </view>
+
+  <view class="card">
+    <text class="sec-title">支付宝收款码</text>
+    <view class="qr" bindtap="uploadAli">
+      <image wx:if="{{aliTemp}}" src="{{aliTemp}}" class="qr-img" mode="aspectFit" />
+      <block wx:else>
+        <text class="qr-icon">{{uploadingAli ? '…' : '＋'}}</text>
+        <text class="qr-hint">{{uploadingAli ? '上传中' : '点击上传'}}</text>
+      </block>
+    </view>
+    <text wx:if="{{aliTemp}}" class="re" bindtap="uploadAli">重新上传</text>
+  </view>
+
+  <button class="save" bindtap="onSave" disabled="{{saving}}">{{saving ? '保存中…' : '保存'}}</button>
+</view>

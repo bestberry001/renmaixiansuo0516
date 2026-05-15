@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目管理 · 人脉变现宝管理后台</title>
+  <link rel="stylesheet" href="./styles.css?v=tcb1">
+  <script src="./cloudbase.js?v=tcb1"></script>
+  <script src="./admin-utils.js?v=1"></script>
+  <style>
+    .upload-trigger {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 16px; border: 1.5px dashed #D0D5E8; border-radius: 8px;
+      color: var(--text-secondary); font-size: 13px; cursor: pointer;
+      background: #FAFBFF; transition: border-color .2s, color .2s;
+    }
+    .upload-trigger:hover { border-color: var(--primary); color: var(--primary); }
+    .cover-upload-trigger {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 100%; padding: 20px; border: 2px dashed #D0D5E8; border-radius: 12px;
+      cursor: pointer; background: #F8F9FF; transition: border-color .2s, background .2s;
+      text-align: center;
+    }
+    .cover-upload-trigger:hover { border-color: var(--primary); background: #EEF2FF; }
+    .img-thumb-wrap {
+      position: relative; width: 80px; border-radius: 8px;
+      overflow: hidden; border: 1px solid #E8EAF2; flex-shrink: 0;
+      background: #F8F9FF; cursor: pointer;
+    }
+    .img-thumb-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      min-height: 80px; max-height: 140px;
+    }
+    .img-thumb-remove {
+      position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+      border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff;
+      font-size: 11px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; line-height: 1; z-index: 2;
+    }
+    .img-thumb-expand {
+      position: absolute; bottom: 2px; left: 2px; width: 18px; height: 18px;
+      border-radius: 4px; background: rgba(0,0,0,0.45); color: #fff;
+      font-size: 10px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 2;
+    }
+    /* Lightbox */
+    .img-lightbox-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; cursor: zoom-out;
+    }
+    .img-lightbox-overlay img {
+      max-width: 90vw; max-height: 90vh; object-fit: contain;
+      border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+    .img-lightbox-close {
+      position: absolute; top: 20px; right: 20px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.15); color: #fff;
+      font-size: 20px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-weight: 700;
+    }
+    .img-lightbox-tag {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7);
+      font-size: 12px; padding: 4px 12px; border-radius: 20px;
+    }
+    .video-preview-wrap {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 12px; background: #F4F6FA; border-radius: 8px;
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .video-preview-wrap video { width: 140px; height: 80px; border-radius: 6px; object-fit: cover; }
+    .video-remove-btn {
+      color: var(--danger); cursor: pointer; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="sidebar-logo-icon">💎</span>
+    <span class="sidebar-logo-title">人脉变现宝</span>
+    <span class="sidebar-logo-sub">管理后台</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" href="./dashboard.html">
+      <span class="nav-icon">📋</span> 项目管理
+    </a>
+    <a class="nav-item" href="./clue-manage.html">
+      <span class="nav-icon">🔍</span> 线索管理
+    </a>
+    <a class="nav-item" href="./settlement.html">
+      <span class="nav-icon">💸</span> 结算审核
+    </a>
+    <a class="nav-item" href="./hunters.html">
+      <span class="nav-icon">🏆</span> 人脉达人
+    </a>
+    <a class="nav-item" href="./cooperation.html">
+      <span class="nav-icon">🤝</span> 合作申请
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <span id="sidebarUser">项目方</span> ·
+    <span style="cursor:pointer;color:rgba(255,255,255,0.45)" onclick="logout()">退出</span>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">项目管理</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar" id="topbarInitial">P</div>
+      <span id="topbarName">项目方</span>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <!-- Stats -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-icon-wrap" style="background:#FFF0EB">📋</div>
+        <div class="stat-info">
+          <span class="stat-num" id="statProjects">-</span>
+          <span class="stat-label">发布项目</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap" style="background:#EBF2FF">🔍</div>
+        <div class="stat-info">
+          <span class="stat-num" id="statClues">-</span>
+          <span class="stat-label">总线索数</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap" style="background:#E6FBF5">✅</div>
+        <div class="stat-info">
+          <span class="stat-num" id="statSigned">-</span>
+          <span class="stat-label">已签约</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-wrap" style="background:#FFF8E6">💰</div>
+        <div class="stat-info">
+          <span class="stat-num text-gold" id="statBounty">-</span>
+          <span class="stat-label">待结算赏金(元)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects table -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="table-title">📋 我的项目</span>
+        <button class="btn btn-primary" onclick="openAddProject()">+ 新增项目</button>
+      </div>
+      <table id="projectTable">
+        <thead>
+          <tr>
+            <th>项目名称</th>
+            <th>类型</th>
+            <th>单线索赏金</th>
+            <th>有效期(天)</th>
+            <th>状态</th>
+            <th>创建时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="projectList">
+          <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Project Modal -->
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">新增项目</span>
+      <span class="modal-close" onclick="closeProjectModal()">✕</span>
+    </div>
+
+    <!-- Cover image – FIRST field, most prominent -->
+    <div class="form-group">
+      <label class="form-label" style="font-size:15px;font-weight:700;color:var(--primary)">🖼️ 封面图 <span style="color:var(--text-muted);font-weight:400;font-size:13px">（首页卡片顶部，建议 3:2 横图）</span></label>
+      <div id="coverPreview" style="margin-bottom:8px"></div>
+      <label class="cover-upload-trigger" id="coverUploadLabel">
+        <input type="file" id="fCover" accept="image/*" style="display:none" onchange="handleCoverUpload(event)">
+        <span style="font-size:32px;line-height:1;display:block;margin-bottom:8px">🖼️</span>
+        <span id="coverUploadText" style="font-size:15px;font-weight:700;color:var(--primary)">点击上传封面图</span>
+        <span style="font-size:12px;color:var(--text-muted);display:block;margin-top:6px">首页卡片顶部 · 详情页背景 · 建议 750×500 宽图</span>
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label required">项目名称</label>
+      <input type="text" class="form-control" id="fName" placeholder="如：奶茶加盟招商">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label required">项目类型</label>
+      <input type="text" class="form-control" id="fType" placeholder="如：招商 / 法务 / 代账">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label required">单线索赏金（元）</label>
+      <input type="number" class="form-control" id="fBounty" placeholder="0" min="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label required">项目简介</label>
+      <textarea class="form-control" id="fDesc" placeholder="1-2行简洁描述" rows="2"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">目标客户</label>
+      <input type="text" class="form-control" id="fTarget" placeholder="描述目标客户群体">
+    </div>
+    <div class="form-group">
+      <label class="form-label">详细介绍</label>
+      <textarea class="form-control" id="fContent" placeholder="项目详细介绍内容" rows="4"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">项目图片（最多9张）</label>
+      <div id="imagePreviewList" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
+      <label class="upload-trigger" id="imageUploadLabel">
+        <input type="file" id="fImages" accept="image/*" multiple style="display:none" onchange="handleImageUpload(event)">
+        <span>＋ 添加图片</span>
+      </label>
+      <div id="imageUploadProgress" style="font-size:12px;color:var(--text-muted);margin-top:4px"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">项目视频（选填）</label>
+      <div id="videoPreview" style="margin-bottom:8px"></div>
+      <label class="upload-trigger" id="videoUploadLabel">
+        <input type="file" id="fVideo" accept="video/*" style="display:none" onchange="handleVideoUpload(event)">
+        <span id="videoUploadText">＋ 上传视频</span>
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">线索有效期（天）</label>
+      <input type="number" class="form-control" id="fValidDays" value="30" min="1">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeProjectModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveProject()" id="saveProjectBtn">保存项目</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image lightbox -->
+<div class="img-lightbox-overlay" id="imgLightbox" style="display:none" onclick="closeLightbox()">
+  <img id="imgLightboxImg" src="" alt="预览">
+  <div class="img-lightbox-close" onclick="closeLightbox()">✕</div>
+  <div class="img-lightbox-tag" id="imgLightboxTag"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const ENV_ID = 'xiansuobao-7gz68w1qba1adda0'
+let app, db, auth
+let editingProjectId = null
+let projectorId = localStorage.getItem('projectorId')
+let uploadedImages = []  // array of cloud:// fileIDs
+let uploadedVideo = ''   // cloud:// fileID
+let uploadedCover = ''   // cloud:// fileID for cover image
+let projectsCache = []   // cache of loaded projects for edit
+
+if (!projectorId) { window.location.href = './index.html' }
+
+async function init() {
+  app = cloudbase.init({ env: ENV_ID })
+  auth = app.auth({ persistence: 'local' })
+  db = app.database()
+
+  const name = localStorage.getItem('projectorName') || '项目方'
+  document.getElementById('topbarName').textContent = name
+  document.getElementById('topbarInitial').textContent = name[0] || 'P'
+  document.getElementById('sidebarUser').textContent = name
+
+  await auth.signInAnonymously().catch(() => {})
+  await Promise.all([loadProjects(), loadStats()])
+}
+
+async function loadProjects() {
+  const tbody = document.getElementById('projectList')
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>'
+
+  try {
+    const res = await db.collection('projects').where({ projectorId })
+      .orderBy('createTime', 'desc').limit(50).get()
+
+    if (!res.data || res.data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">暂无项目，点击右上角新增</td></tr>'
+      return
+    }
+
+    projectsCache = res.data  // cache for edit
+
+    tbody.innerHTML = res.data.map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td><span class="badge badge-primary">${p.type}</span></td>
+        <td><span class="text-gold font-heavy">¥${p.bounty}</span></td>
+        <td>${p.validDays || 30} 天</td>
+        <td>
+          <span class="badge ${p.status === 'active' ? 'badge-success' : 'badge-muted'}">
+            ${p.status === 'active' ? '上架中' : '已下架'}
+          </span>
+        </td>
+        <td class="text-muted">${formatDate(p.createTime)}</td>
+        <td>
+          <div class="d-flex gap-8" style="flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="editProject('${p._id}')">编辑</button>
+            <button class="btn ${p.status === 'active' ? 'btn-sm' : 'btn-success btn-sm'}"
+              style="${p.status === 'active' ? 'background:#F4F6FA;color:var(--text-secondary)' : ''}"
+              onclick="toggleStatus('${p._id}', '${p.status}')">
+              ${p.status === 'active' ? '下架' : '上架'}
+            </button>
+            ${p.status !== 'active' ? `<button class="btn btn-danger btn-sm" onclick="deleteProject('${p._id}')">删除</button>` : ''}
+          </div>
+        </td>
+      </tr>
+    `).join('')
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--danger)">加载失败: ${err.message}</td></tr>`
+  }
+}
+
+// ===== Cover / Image / Video Upload =====
+
+async function handleCoverUpload(event) {
+  const file = event.target.files[0]
+  if (!file) return
+  const label = document.getElementById('coverUploadLabel')
+  const txtEl = document.getElementById('coverUploadText')
+  txtEl.textContent = '上传中...'
+  label.style.pointerEvents = 'none'
+  const cloudPath = `covers/${Date.now()}_${file.name}`
+  try {
+    const res = await app.uploadFile({ cloudPath, filePath: file })
+    uploadedCover = res.fileID
+    showToast('封面图上传成功', 'success')
+    await renderCoverPreview()
+  } catch (err) {
+    showToast(`封面图上传失败: ${err.message}`, 'error')
+  } finally {
+    document.getElementById('fCover').value = ''
+    label.style.pointerEvents = ''
+    txtEl.textContent = uploadedCover ? '＋ 更换封面图' : '＋ 上传封面图'
+  }
+}
+
+async function renderCoverPreview() {
+  const preview = document.getElementById('coverPreview')
+  if (!uploadedCover) { preview.innerHTML = ''; return }
+  try {
+    const res = await app.getTempFileURL({ fileList: [uploadedCover] })
+    const url = res.fileList[0].tempFileURL
+    preview.innerHTML = `
+      <div style="position:relative;display:inline-block;border-radius:10px;overflow:hidden;border:1px solid #E8EAF2;background:#F8F9FF;max-width:100%">
+        <img src="${url}" style="display:block;max-width:320px;max-height:280px;width:auto;height:auto;object-fit:contain;cursor:zoom-in" onclick="openLightbox('${url}','封面图')">
+        <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.45));padding:20px 8px 8px;display:flex;justify-content:space-between;align-items:flex-end">
+          <span style="font-size:11px;color:rgba(255,255,255,0.8)">点击可全屏预览</span>
+          <span style="font-size:12px;color:#fff;background:rgba(255,60,60,0.75);padding:2px 8px;border-radius:4px;cursor:pointer" onclick="removeCover()">✕ 删除</span>
+        </div>
+      </div>`
+  } catch (e) {
+    preview.innerHTML = `<span style="font-size:13px;color:var(--text-muted)">✓ 封面图已上传 <span style="color:var(--danger);cursor:pointer" onclick="removeCover()">✕ 删除</span></span>`
+  }
+}
+
+function removeCover() {
+  uploadedCover = ''
+  document.getElementById('coverPreview').innerHTML = ''
+  document.getElementById('coverUploadText').textContent = '＋ 上传封面图'
+}
+
+async function handleImageUpload(event) {
+  const files = Array.from(event.target.files)
+  if (!files.length) return
+  if (uploadedImages.length + files.length > 9) {
+    showToast('最多上传9张图片', 'error'); return
+  }
+  const progress = document.getElementById('imageUploadProgress')
+  progress.textContent = `上传中 0/${files.length}...`
+  let done = 0
+  for (const file of files) {
+    const cloudPath = `projects/${Date.now()}_${Math.random().toString(36).slice(2)}_${file.name}`
+    try {
+      const res = await app.uploadFile({ cloudPath, filePath: file })
+      uploadedImages.push(res.fileID)
+      done++
+      progress.textContent = `上传中 ${done}/${files.length}...`
+    } catch (err) {
+      showToast(`图片上传失败: ${err.message}`, 'error')
+    }
+  }
+  progress.textContent = done === files.length ? `已上传 ${uploadedImages.length} 张` : `${done}/${files.length} 张上传成功`
+  document.getElementById('fImages').value = ''
+  await renderImagePreviews()
+}
+
+async function renderImagePreviews() {
+  const list = document.getElementById('imagePreviewList')
+  if (!uploadedImages.length) { list.innerHTML = ''; return }
+  list.innerHTML = uploadedImages.map((_, i) => `
+    <div class="img-thumb-wrap" id="thumb-${i}">
+      <div style="width:100%;min-height:80px;background:#E8EAF2;display:flex;align-items:center;justify-content:center;font-size:11px;color:#999">加载中</div>
+      <div class="img-thumb-remove" onclick="removeImage(${i})">✕</div>
+    </div>`).join('')
+  try {
+    const res = await app.getTempFileURL({ fileList: uploadedImages })
+    res.fileList.forEach((f, i) => {
+      const url = f.tempFileURL
+      const wrap = document.getElementById('thumb-' + i)
+      if (!wrap) return
+      // Detect image orientation to handle long images nicely
+      const img = new Image()
+      img.onload = function() {
+        const isPortrait = img.naturalHeight > img.naturalWidth * 1.3
+        const h = isPortrait ? '140px' : '80px'
+        wrap.style.height = h
+        wrap.innerHTML = `
+          <img src="${url}" style="width:100%;height:${h};object-fit:cover;display:block" onclick="openLightbox('${url}','图片 ${i+1}')">
+          <div class="img-thumb-remove" onclick="removeImage(${i})">✕</div>
+          ${isPortrait ? `<div class="img-thumb-expand" onclick="openLightbox('${url}','图片 ${i+1}')">⛶</div>` : ''}
+        `
+      }
+      img.onerror = function() {
+        wrap.innerHTML = `<img src="${url}" style="width:100%;height:80px;object-fit:cover"><div class="img-thumb-remove" onclick="removeImage(${i})">✕</div>`
+      }
+      img.src = url
+    })
+  } catch (e) { /* keep placeholder */ }
+}
+
+function removeImage(index) {
+  uploadedImages.splice(index, 1)
+  renderImagePreviews()
+  document.getElementById('imageUploadProgress').textContent = uploadedImages.length ? `已上传 ${uploadedImages.length} 张` : ''
+}
+
+async function handleVideoUpload(event) {
+  const file = event.target.files[0]
+  if (!file) return
+  const label = document.getElementById('videoUploadLabel')
+  const txtEl = document.getElementById('videoUploadText')
+  txtEl.textContent = '上传中...'
+  label.style.pointerEvents = 'none'
+  const cloudPath = `projects/${Date.now()}_${file.name}`
+  try {
+    const res = await app.uploadFile({ cloudPath, filePath: file })
+    uploadedVideo = res.fileID
+    showToast('视频上传成功', 'success')
+    await renderVideoPreview()
+  } catch (err) {
+    showToast(`视频上传失败: ${err.message}`, 'error')
+    txtEl.textContent = '＋ 上传视频'
+  } finally {
+    document.getElementById('fVideo').value = ''
+    label.style.pointerEvents = ''
+    txtEl.textContent = uploadedVideo ? '＋ 更换视频' : '＋ 上传视频'
+  }
+}
+
+async function renderVideoPreview() {
+  const preview = document.getElementById('videoPreview')
+  if (!uploadedVideo) { preview.innerHTML = ''; return }
+  try {
+    const res = await app.getTempFileURL({ fileList: [uploadedVideo] })
+    const url = res.fileList[0].tempFileURL
+    preview.innerHTML = `<div class="video-preview-wrap">
+      <video src="${url}" controls></video>
+      <span class="video-remove-btn" onclick="removeVideo()">✕ 删除</span>
+    </div>`
+  } catch (e) {
+    preview.innerHTML = `<div class="video-preview-wrap">✓ 视频已上传 <span class="video-remove-btn" onclick="removeVideo()">✕ 删除</span></div>`
+  }
+}
+
+function removeVideo() {
+  uploadedVideo = ''
+  document.getElementById('videoPreview').innerHTML = ''
+  document.getElementById('videoUploadText').textContent = '＋ 上传视频'
+}
+
+// ===== Stats =====
+async function loadStats() {
+  try {
+    const projectIds = await AdminWeb.getMyProjectIds(db, projectorId)
+    const [projectsRes, totalClues, signedClues, pendingBounty] = await Promise.all([
+      db.collection('projects').where({ projectorId }).count(),
+      AdminWeb.countCluesByProjects(db, projectIds, {}),
+      AdminWeb.countCluesByProjects(db, projectIds, { progress: 'signed' }),
+      AdminWeb.sumPendingBountyForProjects(db, projectIds)
+    ])
+    document.getElementById('statProjects').textContent = projectsRes.total
+    document.getElementById('statClues').textContent = projectIds.length ? totalClues : 0
+    document.getElementById('statSigned').textContent = projectIds.length ? signedClues : 0
+    document.getElementById('statBounty').textContent = projectIds.length ? pendingBounty : 0
+  } catch (e) {}
+}
+
+function openAddProject() {
+  editingProjectId = null
+  document.getElementById('modalTitle').textContent = '新增项目'
+  clearForm()
+  document.getElementById('projectModal').classList.add('show')
+}
+
+function closeProjectModal() {
+  document.getElementById('projectModal').classList.remove('show')
+  editingProjectId = null
+}
+
+async function editProject(id) {
+  try {
+    // Prefer cached data from list; fallback to re-fetch if not found
+    let p = projectsCache.find(x => x._id === id)
+
+    if (!p) {
+      const res = await db.collection('projects').doc(id).get()
+      // CloudBase Web SDK may return array or single object
+      let raw = res.data
+      if (Array.isArray(raw)) raw = raw[0]
+      if (!raw) { showToast('项目数据不存在', 'error'); return }
+      // Handle legacy nested .data structure
+      p = (raw.data && typeof raw.data === 'object' && raw.data.name) ? raw.data : raw
+    }
+
+    if (!p) { showToast('项目数据加载失败', 'error'); return }
+
+    editingProjectId = id
+    clearForm()  // reset first to avoid stale state
+    document.getElementById('modalTitle').textContent = '编辑项目'
+
+    // Fill all fields
+    document.getElementById('fName').value = p.name || ''
+    document.getElementById('fType').value = p.type || ''
+    document.getElementById('fBounty').value = p.bountyBase || p.bounty || 0
+    document.getElementById('fDesc').value = p.desc || p.description || ''
+    document.getElementById('fTarget').value = p.targetCustomer || ''
+    document.getElementById('fContent').value = (p.content && p.content.text) || ''
+    document.getElementById('fValidDays').value = p.validDays || 30
+
+    // Load existing media
+    uploadedImages = (p.content && Array.isArray(p.content.images) ? p.content.images : [])
+    uploadedVideo = (p.content && p.content.video) || ''
+    uploadedCover = p.coverImage || ''
+
+    await renderImagePreviews()
+    await renderVideoPreview()
+    await renderCoverPreview()
+
+    if (uploadedImages.length) document.getElementById('imageUploadProgress').textContent = `已上传 ${uploadedImages.length} 张`
+    document.getElementById('videoUploadText').textContent = uploadedVideo ? '＋ 更换视频' : '＋ 上传视频'
+    document.getElementById('coverUploadText').textContent = uploadedCover ? '＋ 更换封面图' : '＋ 上传封面图'
+
+    document.getElementById('projectModal').classList.add('show')
+  } catch (err) {
+    console.error('editProject error:', err)
+    showToast('加载失败: ' + err.message, 'error')
+  }
+}
+
+async function saveProject() {
+  const name = document.getElementById('fName').value.trim()
+  const type = document.getElementById('fType').value.trim()
+  const bounty = parseFloat(document.getElementById('fBounty').value) || 0
+  const desc = document.getElementById('fDesc').value.trim()
+  const targetCustomer = document.getElementById('fTarget').value.trim()
+  const contentText = document.getElementById('fContent').value.trim()
+  const validDays = parseInt(document.getElementById('fValidDays').value) || 30
+
+  if (!name || !type) { showToast('请填写项目名称和类型', 'error'); return }
+
+  const btn = document.getElementById('saveProjectBtn')
+  btn.disabled = true; btn.textContent = '保存中...'
+
+  const data = {
+    name, type,
+    bounty,
+    bountyBase: bounty,
+    desc,
+    description: desc,
+    targetCustomer, validDays,
+    coverImage: uploadedCover,
+    content: { text: contentText, images: uploadedImages, video: uploadedVideo },
+    projectorId,
+    updateTime: db.serverDate()
+  }
+
+  try {
+    if (editingProjectId) {
+      await db.collection('projects').doc(editingProjectId).update({ $set: data })
+      showToast('项目已更新', 'success')
+    } else {
+      data.status = 'active'
+      data.createTime = db.serverDate()
+      await db.collection('projects').add(data)
+      showToast('项目已创建', 'success')
+    }
+    closeProjectModal()
+    AdminWeb.invalidateProjectCache(projectorId)
+    loadProjects()
+    loadStats()
+  } catch (err) {
+    showToast('保存失败: ' + err.message, 'error')
+  } finally {
+    btn.disabled = false; btn.textContent = '保存项目'
+  }
+}
+
+async function deleteProject(id) {
+  if (!confirm('确认永久删除该项目？\n\n⚠️ 此操作不可恢复，项目下的线索数据不会被删除。')) return
+  try {
+    await db.collection('projects').doc(id).remove()
+    AdminWeb.invalidateProjectCache(projectorId)
+    showToast('项目已删除', 'success')
+    loadProjects()
+    loadStats()
+  } catch (err) { showToast('删除失败: ' + err.message, 'error') }
+}
+
+async function toggleStatus(id, currentStatus) {
+  const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
+  const label = newStatus === 'active' ? '上架' : '下架'
+  if (!confirm(`确认${label}该项目？`)) return
+  try {
+    await db.collection('projects').doc(id).update({ $set: { status: newStatus, updateTime: db.serverDate() } })
+    showToast(`已${label}`, 'success')
+    loadProjects()
+  } catch (err) { showToast('操作失败', 'error') }
+}
+
+function clearForm() {
+  ['fName','fType','fBounty','fDesc','fTarget','fContent'].forEach(id => {
+    document.getElementById(id).value = ''
+  })
+  document.getElementById('fValidDays').value = 30
+  uploadedImages = []
+  uploadedVideo = ''
+  uploadedCover = ''
+  document.getElementById('imagePreviewList').innerHTML = ''
+  document.getElementById('imageUploadProgress').textContent = ''
+  document.getElementById('videoPreview').innerHTML = ''
+  document.getElementById('videoUploadText').textContent = '＋ 上传视频'
+  document.getElementById('coverPreview').innerHTML = ''
+  document.getElementById('coverUploadText').textContent = '＋ 上传封面图'
+}
+
+function openLightbox(url, tag) {
+  const overlay = document.getElementById('imgLightbox')
+  document.getElementById('imgLightboxImg').src = url
+  document.getElementById('imgLightboxTag').textContent = tag || ''
+  overlay.style.display = 'flex'
+  document.body.style.overflow = 'hidden'
+}
+
+function closeLightbox() {
+  document.getElementById('imgLightbox').style.display = 'none'
+  document.getElementById('imgLightboxImg').src = ''
+  document.body.style.overflow = ''
+}
+
+// Close lightbox with Escape key
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox() })
+
+function formatDate(ts) {
+  if (!ts) return '-'
+  const d = new Date(ts)
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast')
+  const el = document.createElement('div')
+  el.className = `toast-item ${type}`
+  el.textContent = msg
+  container.appendChild(el)
+  setTimeout(() => el.remove(), 3000)
+}
+
+function logout() {
+  if (confirm('确认退出登录？')) {
+    localStorage.clear()
+    window.location.href = './index.html'
+  }
+}
+
+init()
+</script>
+</body>
+</html>

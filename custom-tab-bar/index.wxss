@@ -1,0 +1,201 @@
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(100rpx + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: row;
+  z-index: 200;
+}
+
+.tab-bar-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1rpx;
+  background: linear-gradient(90deg, transparent, #EAEAF2 20%, #EAEAF2 80%, transparent);
+  transform: scaleY(0.5);
+}
+
+.tab-bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 14rpx;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-icon-wrap {
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6rpx;
+  position: relative;
+}
+
+/* Active tab indicator */
+.tab-bar-item.active .tab-icon-wrap::after {
+  content: '';
+  position: absolute;
+  bottom: -8rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8rpx;
+  height: 8rpx;
+  background: #FF6B35;
+  border-radius: 50%;
+}
+
+.tab-icon {
+  width: 48rpx;
+  height: 48rpx;
+  position: relative;
+}
+
+.tab-label {
+  font-size: 20rpx;
+  color: #7A7A9D;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.tab-bar-item.active .tab-label {
+  color: #FF6B35;
+  font-weight: 700;
+}
+
+/* Home icon CSS */
+.icon-home {
+  width: 48rpx;
+  height: 48rpx;
+  position: relative;
+}
+.icon-home-roof {
+  position: absolute;
+  top: 4rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 26rpx solid transparent;
+  border-right: 26rpx solid transparent;
+  border-bottom: 20rpx solid #BDBDCE;
+}
+.icon-home.active .icon-home-roof {
+  border-bottom-color: #FF6B35;
+}
+.icon-home-body {
+  position: absolute;
+  bottom: 2rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34rpx;
+  height: 26rpx;
+  background: #BDBDCE;
+  border-radius: 4rpx 4rpx 0 0;
+}
+.icon-home.active .icon-home-body {
+  background: #FF6B35;
+}
+
+/* Clue (document) icon CSS */
+.icon-clue {
+  width: 40rpx;
+  height: 48rpx;
+  position: relative;
+}
+.icon-clue-doc {
+  position: absolute;
+  inset: 0;
+  background: #BDBDCE;
+  border-radius: 4rpx;
+}
+.icon-clue.active .icon-clue-doc {
+  background: #FF6B35;
+}
+.icon-clue-line {
+  position: absolute;
+  left: 7rpx;
+  right: 7rpx;
+  height: 3rpx;
+  background: #FFFFFF;
+  border-radius: 2rpx;
+}
+.icon-clue-line.c1 { top: 13rpx; }
+.icon-clue-line.c2 { top: 22rpx; }
+.icon-clue-line.c3 { top: 31rpx; width: 60%; }
+
+.icon-service {
+  width: 48rpx;
+  height: 48rpx;
+  position: relative;
+}
+.icon-service-band {
+  position: absolute;
+  top: 6rpx;
+  left: 4rpx;
+  right: 4rpx;
+  height: 24rpx;
+  border: 4rpx solid #BDBDCE;
+  border-bottom: none;
+  border-radius: 28rpx 28rpx 0 0;
+  box-sizing: border-box;
+}
+.icon-service.active .icon-service-band {
+  border-color: #FF6B35;
+}
+.icon-service-pad {
+  position: absolute;
+  bottom: 8rpx;
+  width: 14rpx;
+  height: 20rpx;
+  background: #BDBDCE;
+  border-radius: 4rpx;
+}
+.icon-service-pad.L { left: 2rpx; }
+.icon-service-pad.R { right: 2rpx; }
+.icon-service.active .icon-service-pad {
+  background: #FF6B35;
+}
+
+/* My (person) icon CSS */
+.icon-my {
+  width: 48rpx;
+  height: 48rpx;
+  position: relative;
+}
+.icon-my-head {
+  position: absolute;
+  top: 2rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22rpx;
+  height: 22rpx;
+  background: #BDBDCE;
+  border-radius: 50%;
+}
+.icon-my.active .icon-my-head {
+  background: #FF6B35;
+}
+.icon-my-body {
+  position: absolute;
+  bottom: 2rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 20rpx;
+  background: #BDBDCE;
+  border-radius: 40rpx 40rpx 0 0;
+}
+.icon-my.active .icon-my-body {
+  background: #FF6B35;
+}

@@ -1,0 +1,149 @@
+.page {
+  height: 100vh;
+  min-height: 100vh;
+  background: #EEF0F5;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0;
+  padding-bottom: calc(100rpx + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.hero-zone {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.hero-wrap {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: #dfe3eb;
+}
+
+.hero-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.btn-dock {
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20rpx 120rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  background: #EEF0F5;
+}
+
+.btn {
+  height: 96rpx;
+  line-height: 96rpx;
+  border-radius: 48rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.btn-consult {
+  background: linear-gradient(135deg, #FF6B35 0%, #FF8F6E 100%);
+  color: #fff;
+  box-shadow: 0 12rpx 32rpx rgba(255, 107, 53, 0.38);
+}
+
+@keyframes wecom-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.wecom-stack {
+  position: relative;
+  height: 96rpx;
+  border-radius: 48rpx;
+}
+
+.wecom-pulse {
+  position: absolute;
+  left: -6rpx;
+  top: -6rpx;
+  right: -6rpx;
+  bottom: -6rpx;
+  border-radius: 54rpx;
+  background: rgba(255, 107, 53, 0.45);
+  z-index: 0;
+  pointer-events: none;
+  animation: wecom-pulse 2.2s ease-in-out infinite;
+}
+
+.wecom-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  border-radius: 48rpx;
+  background: linear-gradient(145deg, #2a2d5c 0%, #1c1f45 38%, #1a1c3d 100%);
+  box-shadow: 0 12rpx 36rpx rgba(28, 28, 61, 0.35), 0 0 0 2rpx rgba(255, 107, 53, 0.22);
+  border: 2rpx solid rgba(255, 140, 90, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28rpx;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.wecom-face-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  width: 100%;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+}
+
+.wecom-badge {
+  flex-shrink: 0;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6b35 0%, #ff9a6b 100%);
+  padding: 8rpx 14rpx;
+  border-radius: 12rpx;
+  letter-spacing: 1rpx;
+  box-shadow: 0 4rpx 12rpx rgba(255, 107, 53, 0.35);
+}
+
+.wecom-face-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 1rpx;
+}
+
+.wecom-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  border-radius: 48rpx;
+  opacity: 0;
+  overflow: hidden;
+}

@@ -1,0 +1,79 @@
+<view class="page">
+  <!-- Success state -->
+  <view wx:if="{{submitted}}" class="success-page">
+    <view class="success-icon-wrap">
+      <view class="success-circle">✓</view>
+    </view>
+    <text class="success-title">线索提交成功！</text>
+    <text class="success-desc">我们已记录您的推荐，项目方跟进后会第一时间反馈给您</text>
+
+    <view class="success-share-card">
+      <view class="share-card-title">💰 再分享一波，赚更多赏金</view>
+      <text class="share-card-desc">把项目分享给朋友，他们成功签约也算您的贡献！</text>
+      <view class="share-option-row">
+        <view class="share-opt-info">
+          <text class="share-opt-label">展示赏金金额</text>
+        </view>
+        <view class="share-toggle {{shareShowBounty ? 'on' : ''}}" bindtap="toggleShareBounty">
+          <view class="share-toggle-dot"></view>
+        </view>
+      </view>
+      <view class="share-option-row">
+        <view class="share-opt-info">
+          <text class="share-opt-label">需要对方留资授权</text>
+        </view>
+        <view class="share-toggle {{shareNeedPhone ? 'on' : ''}}" bindtap="toggleSharePhone">
+          <view class="share-toggle-dot"></view>
+        </view>
+      </view>
+      <button class="share-btn" open-type="share">立即分享 →</button>
+    </view>
+
+    <view class="success-actions">
+      <view class="action-btn-outline" bindtap="goClueList">查看我的线索</view>
+    </view>
+  </view>
+
+  <block wx:else>
+  <view class="header-banner">
+    <view class="header-icon">📝</view>
+    <text class="header-title">提交客户线索</text>
+    <text class="header-project">项目：{{projectName}}</text>
+  </view>
+
+  <view class="form-wrap">
+    <view class="form-group">
+      <view class="form-label required-label">客户姓名</view>
+      <view class="input-wrap">
+        <input class="form-input-field" placeholder="请输入客户真实姓名" placeholder-style="color:#BDBDCE" value="{{customerName}}" bindinput="onInputName" maxlength="20" />
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label required-label">客户电话</view>
+      <view class="input-wrap">
+        <input class="form-input-field" placeholder="请输入11位手机号" placeholder-style="color:#BDBDCE" value="{{customerPhone}}" bindinput="onInputPhone" type="number" maxlength="11" />
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">客户备注 <text class="optional-tag">选填</text></view>
+      <view class="textarea-wrap">
+        <textarea class="form-textarea-field" placeholder="简单描述客户情况" placeholder-style="color:#BDBDCE" value="{{customerRemark}}" bindinput="onInputRemark" maxlength="200" auto-height />
+      </view>
+    </view>
+    <view class="agree-wrap {{agreed ? 'agreed' : ''}}" bindtap="toggleAgreed">
+      <view class="agree-checkbox {{agreed ? 'checked' : ''}}">
+        <text wx:if="{{agreed}}" class="check-mark">✓</text>
+      </view>
+      <text class="agree-text">已与对方<text class="agree-highlight">沟通确认</text>，客户<text class="agree-highlight">同意</text>项目方通过电话联系。</text>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="submit-btn {{(!customerName || !customerPhone || !agreed) ? 'disabled' : ''}}" bindtap="onSubmit" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '✓ 确认提交线索'}}
+    </button>
+  </view>
+  </block>
+</view>
+
+<login-sheet id="loginSheet" bind:success="onLoginSuccess" />

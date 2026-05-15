@@ -1,0 +1,167 @@
+<view class="page">
+  <!-- Profile hero -->
+  <view class="profile-hero">
+    <view class="profile-top">
+      <view class="profile-left" bindtap="openLoginSheet">
+        <!-- Avatar -->
+        <view class="profile-avatar-btn">
+          <image
+            wx:if="{{userInfo && userInfo.avatarUrl}}"
+            class="avatar"
+            src="{{userInfo.avatarUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="avatar-placeholder">
+            <text class="avatar-text">{{userInfo && userInfo.nickName ? userInfo.nickName[0] : '我'}}</text>
+          </view>
+          <view class="avatar-edit">📷</view>
+        </view>
+
+        <!-- Main info (tight to avatar) -->
+        <view class="profile-main">
+          <view class="profile-name-line">
+            <text class="profile-name">{{userInfo && userInfo.nickName ? userInfo.nickName : '点击登录/完善资料'}}</text>
+          </view>
+          <view class="profile-tags">
+            <text class="profile-sub">人脉达人</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- Independent edit entry (not constrained by middle container) -->
+      <view class="profile-edit-btn" bindtap="goProfile">
+        <text class="profile-edit-icon">✏️</text>
+      </view>
+    </view>
+
+    <!-- Balance card -->
+    <view class="balance-card" bindtap="goBounty">
+      <view class="balance-left">
+        <view class="balance-row">
+          <text class="balance-title">💰 我的赏金余额</text>
+          <text class="balance-arrow">›</text>
+        </view>
+        <view class="balance-amounts">
+          <view class="balance-main">
+            <text class="balance-unit">¥</text>
+            <text class="balance-num">{{totalAvailable}}</text>
+            <text class="balance-label">可结算</text>
+          </view>
+          <view class="balance-divider"></view>
+          <view class="balance-sub">
+            <text class="balance-num-sm">¥{{totalEarned}}</text>
+            <text class="balance-label-sm">累计获得</text>
+          </view>
+        </view>
+      </view>
+      <view class="balance-btn">申请结算</view>
+    </view>
+  </view>
+
+  <!-- Menu list -->
+  <view class="menu-section">
+    <view class="menu-group">
+      <view class="menu-item" bindtap="goBounty">
+        <view class="menu-icon-wrap gold">💰</view>
+        <view class="menu-content">
+          <text class="menu-label">我的赏金</text>
+          <text class="menu-desc">查看各项目赏金详情</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item" bindtap="goSettlementHistory">
+        <view class="menu-icon-wrap blue">📋</view>
+        <view class="menu-content">
+          <text class="menu-label">结算记录</text>
+          <text class="menu-desc">查看所有结算申请状态</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item" bindtap="goSettlementAccount">
+        <view class="menu-icon-wrap gold">💳</view>
+        <view class="menu-content">
+          <text class="menu-label">收款账户</text>
+          <text class="menu-desc">实名、手机号、微信/支付宝收款码</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+
+    <!-- Projector entry - only for projector -->
+    <view class="menu-group" wx:if="{{isProjector}}">
+      <view class="menu-item projector-item" bindtap="goProjector">
+        <view class="menu-icon-wrap orange">🏢</view>
+        <view class="menu-content">
+          <text class="menu-label">项目方中心</text>
+          <text class="menu-desc">管理项目 · 处理线索 · 审核结算</text>
+        </view>
+        <view class="projector-badge">管理员</view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="menu-group">
+      <view class="menu-item" bindtap="goHelp">
+        <view class="menu-icon-wrap blue">❓</view>
+        <view class="menu-content">
+          <text class="menu-label">帮助中心</text>
+          <text class="menu-desc">使用指南 · 常见问题</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item" bindtap="goCooperate">
+        <view class="menu-icon-wrap orange">🤝</view>
+        <view class="menu-content">
+          <text class="menu-label">商务合作</text>
+          <text class="menu-desc">发布项目 · 加入平台</text>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Onboarding guide for new users -->
+  <view wx:if="{{!loading && totalEarned === 0}}" class="onboard-guide">
+    <view class="onboard-steps-row">
+    <view class="onboard-step">
+      <view class="step-num">1</view>
+      <view class="step-content">
+        <text class="step-title">浏览项目</text>
+        <text class="step-desc">选择感兴趣的项目，查看赏金详情</text>
+      </view>
+    </view>
+    <view class="step-arrow">→</view>
+    <view class="onboard-step">
+      <view class="step-num">2</view>
+      <view class="step-content">
+        <text class="step-title">推荐线索</text>
+        <text class="step-desc">提交客户或分享给朋友留资</text>
+      </view>
+    </view>
+    <view class="step-arrow">→</view>
+    <view class="onboard-step">
+      <view class="step-num">3</view>
+      <view class="step-content">
+        <text class="step-title">赚取赏金</text>
+        <text class="step-desc">签约后申请结算，钱到账！</text>
+      </view>
+    </view>
+    </view>
+    <view class="onboard-cta" bindtap="goHome">去看项目，开始赚钱 →</view>
+  </view>
+
+  <!-- Version -->
+  <view class="version-wrap">
+    <text class="version-text">人脉变现宝 V3.0 · 全行业人脉转介绍平台</text>
+  </view>
+
+  <view style="height: calc(100rpx + env(safe-area-inset-bottom))"></view>
+</view>
+
+<login-sheet
+  id="loginSheet"
+  bind:success="onLoginSuccess"
+/>

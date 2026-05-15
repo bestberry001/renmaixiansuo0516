@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>合作申请 · 人脉变现宝管理后台</title>
+  <link rel="stylesheet" href="./styles.css?v=tcb1">
+  <script src="./cloudbase.js?v=tcb1"></script>
+  <style>
+    .coop-filter { display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; margin-bottom:20px; }
+    .coop-filter .form-group { margin:0; flex:1; min-width:140px; }
+    .status-pending  { background:#FFF3E0; color:#E65100; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+    .status-contacted{ background:#E3F2FD; color:#1565C0; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+    .status-closed   { background:#F3F3F3; color:#888;    padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+    .type-badge { background:rgba(255,107,53,0.12); color:#FF6B35; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="sidebar-logo-icon">💎</span>
+    <span class="sidebar-logo-title">人脉变现宝</span>
+    <span class="sidebar-logo-sub">管理后台</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="./dashboard.html"><span class="nav-icon">📋</span> 项目管理</a>
+    <a class="nav-item" href="./clue-manage.html"><span class="nav-icon">🔍</span> 线索管理</a>
+    <a class="nav-item" href="./settlement.html"><span class="nav-icon">💸</span> 结算审核</a>
+    <a class="nav-item" href="./hunters.html"><span class="nav-icon">🏆</span> 人脉达人</a>
+    <a class="nav-item active" href="./cooperation.html"><span class="nav-icon">🤝</span> 合作申请</a>
+  </nav>
+  <div class="sidebar-footer">
+    <span id="sidebarUser">项目方</span> · <span style="cursor:pointer;color:rgba(255,255,255,0.45)" onclick="logout()">退出</span>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">合作申请管理</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar" id="topbarInitial">P</div>
+      <span id="topbarName">项目方</span>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- Filter bar -->
+    <div class="coop-filter">
+      <div class="form-group">
+        <label class="form-label">合作类型</label>
+        <select class="form-control" id="filterType" onchange="loadList()">
+          <option value="">全部类型</option>
+          <option value="项目方发布">项目方发布</option>
+          <option value="渠道推广合作">渠道推广合作</option>
+          <option value="系统集成">系统集成</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">跟进状态</label>
+        <select class="form-control" id="filterStatus" onchange="loadList()">
+          <option value="">全部状态</option>
+          <option value="pending">待跟进</option>
+          <option value="contacted">已联系</option>
+          <option value="closed">已关闭</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="loadList()">刷新</button>
+    </div>
+
+    <!-- Table card -->
+    <div class="table-card">
+      <div class="table-header">
+        <span class="table-title">🤝 合作申请记录</span>
+        <span id="listCount" style="font-size:13px;color:var(--text-muted)">共 0 条</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>公司 / 品牌</th>
+            <th>联系电话</th>
+            <th>合作类型</th>
+            <th>备注</th>
+            <th>状态</th>
+            <th>提交时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="coopList">
+          <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /main -->
+
+<!-- Status modal -->
+<div class="modal-overlay" id="statusModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <span class="modal-title">更新跟进状态</span>
+      <span class="modal-close" onclick="closeModal()">✕</span>
+    </div>
+    <div class="form-group" style="margin-bottom:24px">
+      <label class="form-label">跟进状态</label>
+      <select class="form-control" id="newStatus">
+        <option value="pending">待跟进</option>
+        <option value="contacted">已联系</option>
+        <option value="closed">已关闭</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitStatus()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const ENV_ID = 'xiansuobao-7gz68w1qba1adda0'
+let app, db, auth
+let projectorId = localStorage.getItem('projectorId')
+let currentId = null
+
+if (!projectorId) { window.location.href = './index.html' }
+
+const STATUS_MAP = {
+  pending:   { label: '待跟进', cls: 'status-pending' },
+  contacted: { label: '已联系', cls: 'status-contacted' },
+  closed:    { label: '已关闭', cls: 'status-closed' }
+}
+
+async function init() {
+  app  = cloudbase.init({ env: ENV_ID })
+  auth = app.auth({ persistence: 'local' })
+  db   = app.database()
+  const name = localStorage.getItem('projectorName') || '项目方'
+  document.getElementById('topbarName').textContent  = name
+  document.getElementById('topbarInitial').textContent = name[0] || 'P'
+  document.getElementById('sidebarUser').textContent = name
+  await auth.signInAnonymously().catch(() => {})
+  loadList()
+}
+
+async function loadList() {
+  const tbody = document.getElementById('coopList')
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>'
+  try {
+    const res = await db.collection('cooperation').orderBy('createTime', 'desc').limit(200).get()
+    let list  = res.data
+    const ft  = document.getElementById('filterType').value
+    const fs  = document.getElementById('filterStatus').value
+    if (ft) list = list.filter(r => r.coopType === ft)
+    if (fs) list = list.filter(r => r.status  === fs)
+    document.getElementById('listCount').textContent = '共 ' + list.length + ' 条'
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">暂无数据</td></tr>'
+      return
+    }
+    tbody.innerHTML = list.map(r => {
+      const st = STATUS_MAP[r.status] || STATUS_MAP.pending
+      return '<tr>' +
+        '<td><strong>' + esc(r.company) + '</strong></td>' +
+        '<td style="font-family:monospace">' + esc(r.phone) + '</td>' +
+        '<td><span class="type-badge">' + esc(r.coopType) + '</span></td>' +
+        '<td style="max-width:180px;color:var(--text-secondary);font-size:13px">' + (esc(r.remark) || '-') + '</td>' +
+        '<td><span class="' + st.cls + '">' + st.label + '</span></td>' +
+        '<td style="color:var(--text-muted)">' + fmt(r.createTime) + '</td>' +
+        '<td><button class="btn btn-sm btn-outline" onclick="openModal(\'' + r._id + '\',\'' + (r.status || 'pending') + '\')">更新</button></td>' +
+        '</tr>'
+    }).join('')
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:#e53935">加载失败: ' + err.message + '</td></tr>'
+  }
+}
+
+function esc(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+function fmt(ts) {
+  if (!ts) return '-'
+  const d = new Date(ts)
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+}
+function pad(n) { return String(n).padStart(2,'0') }
+
+function openModal(id, status) {
+  currentId = id
+  document.getElementById('newStatus').value = status
+  document.getElementById('statusModal').classList.add('show')
+}
+function closeModal() {
+  document.getElementById('statusModal').classList.remove('show')
+  currentId = null
+}
+
+async function submitStatus() {
+  if (!currentId) return
+  const status = document.getElementById('newStatus').value
+  try {
+    await db.collection('cooperation').doc(currentId).update({ $set: { status } })
+    showToast('状态已更新', 'success')
+    closeModal()
+    loadList()
+  } catch (err) { showToast('更新失败: ' + err.message, 'error') }
+}
+
+function showToast(msg, type) {
+  const el = document.createElement('div')
+  el.className = 'toast-item ' + (type || 'info')
+  el.textContent = msg
+  document.getElementById('toast').appendChild(el)
+  setTimeout(() => el.remove(), 3000)
+}
+
+function logout() {
+  if (confirm('确认退出登录？')) { localStorage.clear(); window.location.href = './index.html' }
+}
+
+init()
+</script>
+</body>
+</html>

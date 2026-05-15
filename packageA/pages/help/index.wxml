@@ -1,0 +1,110 @@
+<view class="page">
+  <!-- Hero -->
+  <view class="hero">
+    <view class="hero-icon">❓</view>
+    <text class="hero-title">帮助中心</text>
+    <text class="hero-sub">找到你想要的答案</text>
+  </view>
+
+  <!-- Quick entry cards -->
+  <view class="quick-cards">
+    <view class="quick-card" bindtap="goCooperate">
+      <text class="quick-card-icon">🤝</text>
+      <text class="quick-card-label">商务合作</text>
+    </view>
+    <button class="quick-card contact-card" open-type="contact">
+      <text class="quick-card-icon">💬</text>
+      <text class="quick-card-label">在线客服</text>
+    </button>
+  </view>
+
+  <!-- FAQ sections -->
+  <view class="faq-section">
+    <view class="section-title">🚀 快速入门</view>
+    <view class="faq-list">
+      <view
+        wx:for="{{faqSections[0].items}}"
+        wx:key="q"
+        class="faq-item {{item.open ? 'open' : ''}}"
+        bindtap="toggleFaq"
+        data-section="0"
+        data-index="{{index}}"
+      >
+        <view class="faq-row">
+          <text class="faq-q">{{item.q}}</text>
+          <text class="faq-arrow">{{item.open ? '∧' : '∨'}}</text>
+        </view>
+        <text wx:if="{{item.open}}" class="faq-a">{{item.a}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="faq-section">
+    <view class="section-title">📌 线索相关</view>
+    <view class="faq-list">
+      <view
+        wx:for="{{faqSections[1].items}}"
+        wx:key="q"
+        class="faq-item {{item.open ? 'open' : ''}}"
+        bindtap="toggleFaq"
+        data-section="1"
+        data-index="{{index}}"
+      >
+        <view class="faq-row">
+          <text class="faq-q">{{item.q}}</text>
+          <text class="faq-arrow">{{item.open ? '∧' : '∨'}}</text>
+        </view>
+        <text wx:if="{{item.open}}" class="faq-a">{{item.a}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="faq-section">
+    <view class="section-title">💰 赏金结算</view>
+    <view class="faq-list">
+      <view
+        wx:for="{{faqSections[2].items}}"
+        wx:key="q"
+        class="faq-item {{item.open ? 'open' : ''}}"
+        bindtap="toggleFaq"
+        data-section="2"
+        data-index="{{index}}"
+      >
+        <view class="faq-row">
+          <text class="faq-q">{{item.q}}</text>
+          <text class="faq-arrow">{{item.open ? '∧' : '∨'}}</text>
+        </view>
+        <text wx:if="{{item.open}}" class="faq-a">{{item.a}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="faq-section">
+    <view class="section-title">👤 账号问题</view>
+    <view class="faq-list">
+      <view
+        wx:for="{{faqSections[3].items}}"
+        wx:key="q"
+        class="faq-item {{item.open ? 'open' : ''}}"
+        bindtap="toggleFaq"
+        data-section="3"
+        data-index="{{index}}"
+      >
+        <view class="faq-row">
+          <text class="faq-q">{{item.q}}</text>
+          <text class="faq-arrow">{{item.open ? '∧' : '∨'}}</text>
+        </view>
+        <text wx:if="{{item.open}}" class="faq-a">{{item.a}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Bottom contact -->
+  <view class="bottom-contact">
+    <text class="bottom-title">还有其他问题？</text>
+    <text class="bottom-sub">联系我们，一对一解答</text>
+    <button class="bottom-btn" open-type="contact">联系在线客服</button>
+  </view>
+
+  <view style="height: 40rpx"></view>
+</view>

@@ -1,0 +1,145 @@
+<view class="page">
+  <!-- Header banner with amount -->
+  <view class="header-banner">
+    <view class="banner-icon">💸</view>
+    <text class="banner-title">发起结算申请</text>
+    <view class="banner-project-tag">{{projectName}}</view>
+  </view>
+
+  <view class="amount-card">
+    <view class="amount-left">
+      <text class="withdraw-hero-label">本次提现（元）</text>
+      <view class="withdraw-hero-row">
+        <input
+          class="withdraw-input-hero"
+          type="digit"
+          value="{{withdrawAmount}}"
+          placeholder="80-2000"
+          bindinput="onWithdrawInput"
+        />
+      </view>
+      <text class="amount-hint">各项目赏金已汇总 单次最低提现80元 最高2000元。</text>
+      <view class="pool-sub-block">
+        <text class="pool-sub-label">{{globalSettlement ? '提现池余额' : '本项目可结算余额'}}</text>
+        <view class="pool-sub-row">
+          <text class="pool-sub-unit">¥</text>
+          <text class="pool-sub-num">{{availableAmount}}</text>
+        </view>
+        <text class="amount-hint" wx:if="{{!globalSettlement}}">参考 {{clueCount}} 条 × ¥{{perBounty}}/条 · 满¥{{minYuan}}可申请</text>
+      </view>
+    </view>
+    <view class="amount-right">
+      <text class="amount-badge">待到账</text>
+    </view>
+  </view>
+
+  <view class="content">
+    <!-- Payment method -->
+    <view class="form-section card card-body">
+      <view class="section-title">💳 收款方式</view>
+      <view class="pay-type-tabs">
+        <view
+          class="pay-tab {{payType === 'wechat' ? 'active' : ''}}"
+          bindtap="selectPayType"
+          data-type="wechat"
+        >
+          <text class="pay-tab-icon">📱</text>
+          <text class="pay-tab-label">微信收款码</text>
+        </view>
+        <view
+          class="pay-tab {{payType === 'bank' ? 'active' : ''}}"
+          bindtap="selectPayType"
+          data-type="bank"
+        >
+          <text class="pay-tab-icon">🏦</text>
+          <text class="pay-tab-label">银行卡转账</text>
+        </view>
+      </view>
+
+      <!-- WeChat QR upload -->
+      <block wx:if="{{payType === 'wechat'}}">
+        <view class="qr-upload-area" bindtap="uploadWechatQr">
+          <image
+            wx:if="{{wechatQrTempUrl}}"
+            src="{{wechatQrTempUrl}}"
+            class="qr-preview"
+            mode="aspectFit"
+          />
+          <block wx:else>
+            <text class="qr-upload-icon">{{uploadingQr ? '⏳' : '＋'}}</text>
+            <text class="qr-upload-hint">{{uploadingQr ? '上传中...' : '点击上传微信收款二维码'}}</text>
+          </block>
+        </view>
+        <text wx:if="{{wechatQrTempUrl}}" class="change-tip" bindtap="uploadWechatQr">重新上传</text>
+      </block>
+
+      <!-- Bank card fields -->
+      <block wx:if="{{payType === 'bank'}}">
+        <view class="bank-fields">
+          <view class="bank-field">
+            <text class="bank-field-label">开户行</text>
+            <input
+              class="bank-input"
+              placeholder="如：中国工商银行"
+              placeholder-style="color:#BDBDCE"
+              value="{{bankName}}"
+              bindinput="onInputBankName"
+            />
+          </view>
+          <view class="bank-field">
+            <text class="bank-field-label">银行卡号</text>
+            <input
+              class="bank-input"
+              type="number"
+              placeholder="请输入完整卡号"
+              placeholder-style="color:#BDBDCE"
+              value="{{bankCard}}"
+              bindinput="onInputBankCard"
+            />
+          </view>
+          <view class="bank-field">
+            <text class="bank-field-label">持卡人姓名</text>
+            <input
+              class="bank-input"
+              placeholder="请输入持卡人真实姓名"
+              placeholder-style="color:#BDBDCE"
+              value="{{bankHolder}}"
+              bindinput="onInputBankHolder"
+            />
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- Remark -->
+    <view class="form-group card card-body">
+      <view class="form-label">备注说明 <text class="optional">选填</text></view>
+      <textarea
+        class="remark-input"
+        placeholder="如：请核对线索清单，谢谢（可不填）"
+        placeholder-style="color:#BDBDCE"
+        value="{{remark}}"
+        bindinput="onInputRemark"
+        maxlength="200"
+        auto-height
+      />
+    </view>
+
+    <!-- Notice -->
+    <view class="notice-card">
+      <text class="notice-icon">ℹ️</text>
+      <text class="notice-text">提交申请后，项目方将在系统内审核，审核通过后按您填写的收款信息完成转账，并在此处更新结算状态。</text>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="submit-amount-hint">单笔最高¥{{maxYuan}}</view>
+    <button
+      class="submit-btn {{submitting ? 'loading' : ''}}"
+      bindtap="onSubmit"
+      disabled="{{submitting || !canSubmitAmount || !readyWithdraw}}"
+    >
+      {{submitting ? '提交中...' : (!canSubmitAmount ? '未满' + minYuan + '元' : (!readyWithdraw ? '请填写提现金额' : '确认申请提现'))}}
+    </button>
+  </view>
+</view>

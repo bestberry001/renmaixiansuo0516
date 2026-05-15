@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "线索管理",
+  "navigationBarBackgroundColor": "#1C1C3D",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}

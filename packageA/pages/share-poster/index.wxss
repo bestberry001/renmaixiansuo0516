@@ -1,0 +1,60 @@
+.page {
+  min-height: 100vh;
+  background: #F4F6FA;
+  padding: 24rpx 32rpx 48rpx;
+  box-sizing: border-box;
+}
+.hint {
+  font-size: 26rpx;
+  color: #7A7A9D;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+.canvas-wrap {
+  position: relative;
+  margin: 0 auto 32rpx;
+  width: 300px;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 32rpx rgba(28,28,61,0.12);
+  background: #fff;
+}
+.poster-canvas {
+  display: block;
+  width: 300px;
+  height: 420px;
+}
+.canvas-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #7A7A9D;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+.btn {
+  height: 96rpx;
+  line-height: 96rpx;
+  border-radius: 20rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  border: none;
+  margin: 0;
+}
+.btn::after { border: none; }
+.btn.primary {
+  background: linear-gradient(135deg, #FF6B35, #FF4000);
+  color: #fff;
+}
+.btn.ghost {
+  background: #fff;
+  color: #1C1C3D;
+  border: 2rpx solid #E8EAF2;
+}

@@ -1,0 +1,139 @@
+<view class="page">
+  <!-- Header stats -->
+  <view class="header">
+    <view class="header-title-row">
+      <text class="header-title">我的线索</text>
+    </view>
+    <view class="stats-row">
+      <view class="stat-chip">
+        <text class="stat-n">{{stats.total}}</text>
+        <text class="stat-l">条总线索</text>
+      </view>
+      <view class="stat-chip active">
+        <text class="stat-n">{{stats.active}}</text>
+        <text class="stat-l">跟进中</text>
+      </view>
+      <view class="stat-chip signed">
+        <text class="stat-n">{{stats.signed}}</text>
+        <text class="stat-l">已签约</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Project filter - show when more than 1 project option -->
+  <view wx:if="{{projectOptions.length > 1}}" class="project-filter-bar">
+    <view class="project-chips-wrap">
+      <view
+        wx:for="{{projectOptions}}"
+        wx:key="key"
+        class="project-chip {{filterProject === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="setProjectFilter"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- Progress filter tabs -->
+  <view class="filter-bar">
+    <view
+      wx:for="{{filterOptions}}"
+      wx:key="key"
+      class="filter-tab {{filterProgress === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="setFilter"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- Clue list -->
+  <view class="list-wrap">
+    <!-- Skeleton loading -->
+    <view wx:if="{{loading && clueList.length === 0}}">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="skeleton-clue-card">
+        <view class="skeleton-banner shimmer"></view>
+        <view class="skeleton-clue-body">
+          <view class="skeleton-clue-row">
+            <view class="sk-name shimmer"></view>
+            <view class="sk-tag shimmer"></view>
+          </view>
+          <view class="sk-badge shimmer"></view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{clueList.length > 0}}">
+      <view
+        wx:for="{{clueList}}"
+        wx:key="_id"
+        class="clue-card"
+        bindtap="goDetail"
+        data-id="{{item._id}}"
+      >
+        <!-- Project banner with bounty -->
+        <view class="clue-project-banner">
+          <text class="clue-project-icon">📌</text>
+          <text class="clue-project-name">{{item.projectName}}</text>
+          <view class="bounty-chip {{item.bountyStatus === 1 ? 'earned' : item.bountyStatus === 2 ? 'settled' : ''}}">
+            ¥{{item.bountyAmount}}
+            <text wx:if="{{item.bountyStatus === 0}}"> 待生效</text>
+            <text wx:if="{{item.bountyStatus === 1}}"> 已生效</text>
+            <text wx:if="{{item.bountyStatus === 2}}"> 已结算</text>
+          </view>
+        </view>
+
+        <!-- Main card info -->
+        <view class="card-main">
+          <view class="card-left">
+            <view class="name-row">
+              <text class="source-pill">{{item.sourceLabel}}</text>
+              <text class="customer-name">{{item.displayName}}</text>
+            </view>
+            <text class="submit-time">{{item.displayTime}} 提交</text>
+          </view>
+          <view class="card-right">
+            <view class="status-tag {{item.isRevoked ? 'revoked' : item.isTerminated ? 'terminated' : item.progress === 'expired' ? 'expired' : item.progress === 'signed' ? 'signed' : item.remainDays <= 3 ? 'danger' : 'normal'}}">
+              <text wx:if="{{item.isRevoked}}">已撤销</text>
+              <text wx:elif="{{item.isTerminated}}">已终结</text>
+              <text wx:elif="{{item.progress === 'expired'}}">已过期</text>
+              <text wx:elif="{{item.progress === 'signed'}}">✓ 已签约</text>
+              <text wx:else>剩{{item.remainDays}}天</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- Mini 6-step progress track -->
+        <view class="mini-track">
+          <view class="mini-nodes">
+            <view wx:for="{{[0,1,2,3,4,5]}}" wx:key="*this" wx:for-item="si"
+              class="mini-node {{item.progressStep > si ? 'done' : item.progressStep === si ? 'cur' : 'fut'}}">
+              <view class="mini-dot"></view>
+              <view wx:if="{{si < 5}}" class="mini-line {{item.progressStep > si ? 'done' : ''}}"></view>
+            </view>
+          </view>
+          <view class="mini-labels">
+            <text class="mini-lbl {{item.progressStep >= 0 ? 'lbl-active' : ''}}">待跟进</text>
+            <text class="mini-lbl {{item.progressStep >= 1 ? 'lbl-active' : ''}}">电话</text>
+            <text class="mini-lbl {{item.progressStep >= 2 ? 'lbl-active' : ''}}">微信</text>
+            <text class="mini-lbl {{item.progressStep >= 3 ? 'lbl-active' : ''}}">资料</text>
+            <text class="mini-lbl {{item.progressStep >= 4 ? 'lbl-active' : ''}}">考察</text>
+            <text class="mini-lbl {{item.progressStep >= 5 ? 'lbl-active' : ''}}">签约</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading && clueList.length > 0}}" class="loading-wrap"><text>加载中...</text></view>
+    <view wx:elif="{{!hasMore && clueList.length > 0}}" class="no-more">— 已全部加载 —</view>
+
+    <view wx:if="{{!loading && clueList.length === 0}}" class="empty-state">
+      <view class="empty-illustration">
+        <text class="empty-illus-icon">📌</text>
+        <view class="empty-illus-circle"></view>
+      </view>
+      <text class="empty-title">{{stats.total > 0 ? '该筛选条件下暂无线索' : '暂无线索'}}</text>
+      <text class="empty-sub">{{stats.total > 0 ? '换个筛选条件试试' : '选择感兴趣的项目，提交客户线索，签约后即可获得赏金'}}</text>
+      <view wx:if="{{stats.total === 0}}" class="empty-btn" bindtap="goHome">去看项目 →</view>
+    </view>
+  </view>
+
+  <view style="height: calc(100rpx + env(safe-area-inset-bottom))"></view>
+</view>

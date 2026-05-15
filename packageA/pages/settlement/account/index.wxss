@@ -1,0 +1,31 @@
+.page { min-height: 100vh; background: #F4F6FA; padding: 24rpx 24rpx 48rpx; }
+.head { margin-bottom: 24rpx; }
+.head-title { display: block; font-size: 34rpx; font-weight: 800; color: #1C1C3D; margin-bottom: 12rpx; }
+.head-sub { font-size: 24rpx; color: #7A7A9D; line-height: 1.55; }
+.card {
+  background: #fff; border-radius: 20rpx; padding: 28rpx 24rpx; margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(28,28,61,0.06);
+}
+.field { margin-bottom: 24rpx; }
+.field:last-child { margin-bottom: 0; }
+.label { display: block; font-size: 24rpx; color: #7A7A9D; margin-bottom: 12rpx; font-weight: 600; }
+.input {
+  width: 100%; height: 88rpx; background: #F8F9FC; border-radius: 12rpx;
+  padding: 0 24rpx; font-size: 28rpx; box-sizing: border-box;
+}
+.sec-title { display: block; font-size: 28rpx; font-weight: 700; color: #1C1C3D; margin-bottom: 16rpx; }
+.qr {
+  min-height: 220rpx; border: 3rpx dashed #BDBDCE; border-radius: 16rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #F8F9FC;
+}
+.qr-img { width: 200rpx; height: 200rpx; }
+.qr-icon { font-size: 48rpx; color: #BDBDCE; }
+.qr-hint { font-size: 24rpx; color: #BDBDCE; margin-top: 8rpx; }
+.re { display: block; text-align: center; font-size: 24rpx; color: #FF6B35; margin-top: 12rpx; }
+.save {
+  margin-top: 16rpx; width: 100%; height: 96rpx; line-height: 96rpx;
+  background: linear-gradient(135deg, #FF6B35, #FF4D00); color: #fff;
+  font-size: 32rpx; font-weight: 700; border-radius: 50rpx; border: none;
+}
+.save::after { border: none; }

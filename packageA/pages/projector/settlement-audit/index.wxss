@@ -1,0 +1,37 @@
+.page { background: #F4F6FA; min-height: 100vh; padding-bottom: 60rpx; }
+.header { background: linear-gradient(160deg, #1C1C3D, #2D2D6E); padding: 32rpx 36rpx; }
+.header-title { display: block; font-size: 36rpx; font-weight: 800; color: #FFFFFF; margin-bottom: 6rpx; }
+.header-sub { font-size: 24rpx; color: rgba(255,255,255,0.6); }
+.list-wrap { padding: 20rpx 24rpx; display: flex; flex-direction: column; gap: 16rpx; }
+.settlement-card { background: #FFFFFF; border-radius: 20rpx; padding: 28rpx; box-shadow: 0 2rpx 12rpx rgba(28,28,61,0.05); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16rpx; }
+.card-info { flex: 1; }
+.project-name { display: block; font-size: 30rpx; font-weight: 700; color: #1C1C3D; margin-bottom: 6rpx; }
+.card-time { font-size: 22rpx; color: #BDBDCE; }
+.amount-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8rpx; }
+.amount-num { font-size: 40rpx; font-weight: 800; color: #FFB800; }
+.status-tag { font-size: 20rpx; font-weight: 600; padding: 4rpx 16rpx; border-radius: 50rpx; }
+.card-meta { margin-bottom: 20rpx; }
+.meta-text { font-size: 24rpx; color: #7A7A9D; display: block; }
+.pay-type-tag { font-size: 22rpx; color: #00A876; font-weight: 600; margin-top: 8rpx; display: block; }
+.remark-text { font-size: 22rpx; color: #BDBDCE; margin-top: 6rpx; display: block; }
+.card-actions { display: flex; gap: 16rpx; }
+.action-btn { flex: 1; height: 72rpx; border-radius: 50rpx; font-size: 26rpx; font-weight: 600; border: none; }
+.action-btn::after { border: none; }
+.action-btn.reject { background: #FFF2F2; color: #FF4D4F; }
+.action-btn.approve { background: linear-gradient(135deg, #00C48C, #00A876); color: #FFFFFF; box-shadow: 0 4rpx 16rpx rgba(0,196,140,0.3); }
+.action-btn.mark-settled { background: linear-gradient(135deg, #FFB800, #FF8C00); color: #FFFFFF; box-shadow: 0 4rpx 16rpx rgba(255,184,0,0.3); }
+.settled-done { text-align: center; font-size: 24rpx; color: #00C48C; padding: 8rpx; }
+.reject-reason { margin-top: 12rpx; padding: 12rpx 16rpx; background: #FFF2F2; border-radius: 8rpx; display: flex; align-items: flex-start; }
+.reject-label { font-size: 22rpx; color: #FF4D4F; font-weight: 600; flex-shrink: 0; }
+.reject-val { font-size: 22rpx; color: #FF4D4F; flex: 1; }
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 100rpx 60rpx; }
+.empty-icon { font-size: 100rpx; opacity: 0.4; margin-bottom: 24rpx; }
+.empty-text { font-size: 30rpx; color: #7A7A9D; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: flex-end; }
+.reject-sheet { background: #FFFFFF; border-radius: 40rpx 40rpx 0 0; width: 100%; padding: 24rpx 32rpx calc(32rpx + env(safe-area-inset-bottom)); }
+.sheet-handle { width: 80rpx; height: 8rpx; background: #EAEAF2; border-radius: 50rpx; margin: 0 auto 24rpx; }
+.sheet-title { display: block; font-size: 32rpx; font-weight: 700; color: #1C1C3D; margin-bottom: 20rpx; }
+.reject-input { width: 100%; background: #F8F9FC; border-radius: 12rpx; padding: 20rpx; font-size: 26rpx; color: #1C1C3D; min-height: 120rpx; margin-bottom: 24rpx; }
+.reject-submit-btn { width: 100%; height: 88rpx; background: linear-gradient(135deg, #FF4D4F, #E53535); color: #FFFFFF; font-size: 30rpx; font-weight: 700; border-radius: 50rpx; border: none; }
+.reject-submit-btn::after { border: none; }

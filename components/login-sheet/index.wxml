@@ -1,0 +1,86 @@
+<view wx:if="{{visible}}" class="ls-mask" catchtap="onMaskTap">
+  <view class="ls-sheet" catchtap="noop">
+    <view class="ls-handle"></view>
+
+    <view wx:if="{{silentLoading}}" class="ls-silent">
+      <view class="ls-silent-spin"></view>
+      <text class="ls-silent-title">正在验证身份</text>
+      <text class="ls-silent-sub">已注册用户将自动完成</text>
+    </view>
+
+    <block wx:elif="{{!silentLoading}}">
+      <view class="ls-topbar">
+        <view class="ls-topbar-placeholder"></view>
+        <text class="ls-topbar-title">{{title}}</text>
+        <view class="ls-close" bindtap="close"><text class="ls-close-x">×</text></view>
+      </view>
+      <text class="ls-hero-sub">{{subTitle}}</text>
+
+      <view class="ls-card">
+        <view class="ls-avatar-wrap">
+          <view class="ls-avatar-ring">
+            <button class="ls-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+              <image wx:if="{{avatarUrl}}" class="ls-avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+              <view wx:else class="ls-avatar-placeholder">
+                <text class="ls-avatar-plus">+</text>
+              </view>
+            </button>
+          </view>
+          <text class="ls-avatar-tip">点击设置头像</text>
+        </view>
+
+        <view class="ls-field">
+          <text class="ls-field-label">昵称</text>
+          <input
+            class="ls-field-input"
+            type="nickname"
+            placeholder="填写或选择昵称"
+            placeholder-class="ls-placeholder"
+            value="{{nickName}}"
+            maxlength="20"
+            bindinput="onNickInput"
+            bindchange="onNickInput"
+          />
+        </view>
+
+        <view class="ls-field ls-field-phone">
+          <text class="ls-field-label">手机号</text>
+          <view wx:if="{{phoneAuthed}}" class="ls-phone-done">
+            <text class="ls-phone-num">{{phoneText}}</text>
+            <button
+              class="ls-link-btn"
+              disabled="{{completing}}"
+              open-type="getPhoneNumber|agreePrivacyAuthorization"
+              bindgetphonenumber="onGetPhoneNumber"
+              bindagreeprivacyauthorization="onAgreePrivacy"
+            >更换</button>
+          </view>
+          <button
+            wx:else
+            class="ls-wx-phone-btn"
+            disabled="{{completing}}"
+            open-type="getPhoneNumber|agreePrivacyAuthorization"
+            bindgetphonenumber="onGetPhoneNumber"
+            bindagreeprivacyauthorization="onAgreePrivacy"
+          >
+            <text class="ls-wx-phone-icon">📱</text>
+            <text class="ls-wx-phone-text">{{autoCompleteOnPhone ? '手机号快捷验证 · 完成留资' : '手机号登录'}}</text>
+          </button>
+        </view>
+      </view>
+
+      <text class="ls-footnote">{{autoCompleteOnPhone ? '验证后即向项目方提交联系方式' : '仅用于业务联系，不会用于其他用途'}}</text>
+
+      <button
+        wx:if="{{!autoCompleteOnPhone}}"
+        class="ls-submit"
+        disabled="{{requirePhone && !phoneAuthed}}"
+        bindtap="onConfirm"
+      >{{phoneAuthed ? '完成' : (requirePhone ? '请先验证手机号' : '完成')}}</button>
+
+      <view wx:if="{{!autoCompleteOnPhone}}" class="ls-later" bindtap="close">稍后再说</view>
+
+      <view class="ls-safe"></view>
+    </block>
+  </view>
+</view>

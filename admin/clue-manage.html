@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>线索管理 · 人脉变现宝管理后台</title>
+  <link rel="stylesheet" href="./styles.css?v=tcb1">
+  <script src="./cloudbase.js?v=tcb1"></script>
+  <script src="./admin-utils.js?v=1"></script>
+  <style>
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border-radius: 12px;
+      background: #F8F9FF;
+      border: 2px solid #E8EAF2;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .step-btn:hover { border-color: var(--primary); background: #EEF2FF; }
+    .step-btn.active { border-color: var(--primary); background: var(--primary); }
+    .step-btn.active .step-num,
+    .step-btn.active .step-name { color: #fff; }
+    .step-btn.step-signed { border-color: #00C48C; }
+    .step-btn.step-signed .step-num { color: #00C48C; }
+    .step-btn.step-signed.active { background: #00C48C; border-color: #00C48C; }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn.step-signed .step-num { background: #00C48C; }
+    .step-btn.active .step-num { background: rgba(255,255,255,0.3); }
+    .step-name { font-size: 13px; font-weight: 600; color: var(--text-primary); text-align: center; }
+    .active-terminate { background: #FFEBE9 !important; border-color: #FF4D4F !important; font-weight: 700; }
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="sidebar-logo-icon">💎</span>
+    <span class="sidebar-logo-title">人脉变现宝</span>
+    <span class="sidebar-logo-sub">管理后台</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="./dashboard.html"><span class="nav-icon">📋</span> 项目管理</a>
+    <a class="nav-item active" href="./clue-manage.html"><span class="nav-icon">🔍</span> 线索管理</a>
+    <a class="nav-item" href="./settlement.html"><span class="nav-icon">💸</span> 结算审核</a>
+    <a class="nav-item" href="./hunters.html"><span class="nav-icon">🏆</span> 人脉达人</a>
+    <a class="nav-item" href="./cooperation.html"><span class="nav-icon">🤝</span> 合作申请</a>
+  </nav>
+  <div class="sidebar-footer">
+    <span id="sidebarUser">项目方</span> · <span style="cursor:pointer;color:rgba(255,255,255,0.45)" onclick="logout()">退出</span>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">线索管理</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar" id="topbarInitial">P</div>
+      <span id="topbarName">项目方</span>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div style="background:var(--card);border-radius:16px;padding:20px 24px;margin-bottom:24px;box-shadow:var(--shadow)">
+      <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+        <div class="form-group" style="margin:0;flex:1;min-width:160px">
+          <label class="form-label">所属项目</label>
+          <select class="form-control" id="filterProject" onchange="loadClues()">
+            <option value="">全部项目</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:140px">
+          <label class="form-label">线索状态</label>
+          <select class="form-control" id="filterProgress" onchange="loadClues()">
+            <option value="">全部状态</option>
+            <option value="pending">待跟进</option>
+            <option value="phone">电话沟通中</option>
+            <option value="wechat">已加微信</option>
+            <option value="material">已发资料</option>
+            <option value="visit">已邀考察</option>
+            <option value="signed">已签约</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="loadClues()">筛选</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <span class="table-title">📋 线索记录</span>
+        <span id="clueCount" class="text-muted" style="font-size:13px">共 0 条</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>推荐人</th>
+            <th>客户姓名</th>
+            <th>联系电话</th>
+            <th>所属项目</th>
+            <th>来源</th>
+            <th>跟进状态</th>
+            <th>赏金情况</th>
+            <th>提交时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="clueList">
+          <tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="updateModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title">更新线索进度</span>
+      <span class="modal-close" onclick="closeUpdateModal()">✕</span>
+    </div>
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px">
+      <div id="updateClueInfo" style="background:#F8F9FC;border-radius:10px;padding:14px 16px;font-size:14px;color:var(--text-secondary);flex:1"></div>
+      <a id="viewHunterBtn" href="#" target="_blank" class="btn btn-outline btn-sm" style="white-space:nowrap;flex-shrink:0;margin-top:0;text-decoration:none">👤 查看推荐人</a>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label required">选择跟进步骤</label>
+      <div class="step-grid" id="stepGrid">
+        <div class="step-btn" data-key="pending" onclick="selectStep('pending')">
+          <span class="step-num">1</span><span class="step-name">待跟进</span>
+        </div>
+        <div class="step-btn" data-key="phone" onclick="selectStep('phone')">
+          <span class="step-num">2</span><span class="step-name">电话沟通</span>
+        </div>
+        <div class="step-btn" data-key="wechat" onclick="selectStep('wechat')">
+          <span class="step-num">3</span><span class="step-name">已加微信</span>
+        </div>
+        <div class="step-btn" data-key="material" onclick="selectStep('material')">
+          <span class="step-num">4</span><span class="step-name">已发资料</span>
+        </div>
+        <div class="step-btn" data-key="visit" onclick="selectStep('visit')">
+          <span class="step-num">5</span><span class="step-name">已邀考察</span>
+        </div>
+        <div class="step-btn step-signed" data-key="signed" onclick="selectStep('signed')">
+          <span class="step-num">✓</span><span class="step-name">已签约</span>
+        </div>
+      </div>
+      <input type="hidden" id="updateProgress" value="">
+    </div>
+
+    <!-- Warning shown only when signed is selected -->
+    <div id="signedWarning" style="display:none;margin-top:-4px;margin-bottom:16px;background:#FFF8E6;border:1.5px solid #FFD54F;border-radius:10px;padding:14px 16px;font-size:13px;color:#7A4A00;line-height:1.6">
+      ⚠️ <strong>标记已签约将自动激活赏金计算</strong>，推荐人可立即提交结算申请，此操作不可撤销。<br>请确认客户已完成实际签约后再操作。
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">快捷反馈语</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <span class="chip" onclick="applyTemplate(0)">无意向</span>
+        <span class="chip" onclick="applyTemplate(1)">无效线索</span>
+        <span class="chip" onclick="applyTemplate(2)">进度同步</span>
+        <span class="chip" onclick="applyTemplate(3)">已签约</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">反馈内容</label>
+      <textarea class="form-control" id="updateFeedback" placeholder="向推荐人反馈当前进展..." rows="3"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeUpdateModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitUpdate()">保存更新</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const ENV_ID = 'xiansuobao-7gz68w1qba1adda0'
+let app, db, auth
+let projectorId = localStorage.getItem('projectorId')
+let currentClueId = null
+if (!projectorId) { window.location.href = './index.html' }
+
+const PROGRESS_LABELS = {
+  pending: '待跟进', phone: '电话沟通中', wechat: '已加微信',
+  material: '已发资料', visit: '已邀约考察', signed: '已签约',
+  expired: '已过期', phone_reject: '电话无意向', wechat_reject: '微信无意向',
+  material_reject: '资料后无意向', visit_reject: '考察后无意向',
+  invalid_empty: '空号-无效', invalid_error: '信息错误-无效'
+}
+const PROGRESS_BADGE_CLASS = {
+  signed: 'badge-success', expired: 'badge-danger',
+  phone_reject: 'badge-danger', wechat_reject: 'badge-danger',
+  material_reject: 'badge-danger', visit_reject: 'badge-danger',
+  invalid_empty: 'badge-danger', invalid_error: 'badge-danger',
+  pending: 'badge-warning', phone: 'badge-info', wechat: 'badge-info',
+  material: 'badge-info', visit: 'badge-primary'
+}
+const TEMPLATES = [
+  { text: '您好，您推荐的【客户姓名】，我们已联系，对方明确表示无意向，特此告知。' },
+  { text: '您好，您推荐的【客户姓名】电话为空号/信息错误，该线索无效，请勿重复提交。' },
+  { text: '您好，您推荐的【客户姓名】目前已进入【当前进度】，我们将持续跟进，有新进展第一时间告知。' },
+  { text: '恭喜！您推荐的【客户姓名】已成功签约，赏金已计入您的可结算余额，可提交结算申请。' }
+]
+
+let selectedProgress = ''
+
+function selectStep(key) {
+  selectedProgress = key
+  document.getElementById('updateProgress').value = key
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'))
+  const btn = document.querySelector(`.step-btn[data-key="${key}"]`)
+  if (btn) btn.classList.add('active')
+  document.getElementById('signedWarning').style.display = key === 'signed' ? '' : 'none'
+}
+
+async function init() {
+  app = cloudbase.init({ env: ENV_ID })
+  auth = app.auth({ persistence: 'local' })
+  db = app.database()
+  const name = localStorage.getItem('projectorName') || '项目方'
+  document.getElementById('topbarName').textContent = name
+  document.getElementById('topbarInitial').textContent = name[0] || 'P'
+  document.getElementById('sidebarUser').textContent = name
+  await auth.signInAnonymously().catch(() => {})
+  await loadProjectOptions()
+  loadClues()
+}
+
+async function loadProjectOptions() {
+  try {
+    const res = await db.collection('projects').where({ projectorId }).limit(100).get()
+    const sel = document.getElementById('filterProject')
+    res.data.forEach(p => {
+      const opt = document.createElement('option')
+      opt.value = p._id
+      const raw = p.data || p
+      opt.textContent = raw.name || p.name || '未命名项目'
+      sel.appendChild(opt)
+    })
+  } catch(e) {}
+}
+
+async function loadClues() {
+  const projectId = document.getElementById('filterProject').value
+  const progress  = document.getElementById('filterProgress').value
+  const tbody = document.getElementById('clueList')
+  tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>'
+  try {
+    const projectIds = await AdminWeb.getMyProjectIds(db, projectorId)
+    const list = await AdminWeb.queryCluesForProjects(db, projectIds, {
+      projectIdSingle: projectId || null,
+      progress: progress || null,
+      limit: 200
+    })
+    const hunterIds = [...new Set(list.map(c => c.hunterId).filter(Boolean))]
+    const hunterRows = await AdminWeb.fetchHuntersByIds(db, hunterIds)
+    const hunterMap = {}
+    hunterRows.forEach(h => { hunterMap[h._id] = h })
+
+    document.getElementById('clueCount').textContent = '共 ' + list.length + ' 条'
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">暂无数据</td></tr>'
+      return
+    }
+    tbody.innerHTML = list.map(c => {
+      const progressKey = c.progressStatus || c.progress || 'pending'
+      const badgeClass  = PROGRESS_BADGE_CLASS[progressKey] || 'badge-warning'
+      const bountyBadge = (c.bountyStatus === 1 || c.bountyStatus === 'approved')
+        ? '<span class="badge badge-success">待结算</span>'
+        : (c.bountyStatus === 2 || c.bountyStatus === 'settled')
+        ? '<span class="badge badge-gold">已结算</span>'
+        : '<span class="badge badge-muted">未申请</span>'
+
+      // sourceType=1 means recommender submitted directly; sourceType=2 means customer self-submitted via share link
+      const sourceLabel = c.sourceType === 1
+        ? '<span class="badge badge-primary">直接提交</span>'
+        : '<span class="badge badge-info">分享留资</span>'
+
+      // Hunter info
+      const hunter = hunterMap[c.hunterId] || {}
+      const hunterName  = hunter.nickName || '未知'
+      const hunterPhone = hunter.phone ? hunter.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '-'
+      const hunterCell  = '<div style="font-weight:600;color:var(--text-primary)">' + esc(hunterName) + '</div>' +
+                          '<div style="font-size:12px;color:var(--text-muted);font-family:monospace">' + hunterPhone + '</div>'
+
+      const nameEsc   = (c.customerName || '').replace(/'/g, "\\'")
+      const phoneEsc  = (c.customerPhone || '').replace(/'/g, "\\'")
+      const projEsc   = (c.projectName  || '').replace(/'/g, "\\'")
+      const hunterEsc = (c.hunterId     || '').replace(/'/g, "\\'")
+
+      return '<tr>' +
+        '<td>' + hunterCell + '</td>' +
+        '<td><strong>' + (c.customerName || '-') + '</strong></td>' +
+        '<td style="font-family:monospace">' + (c.customerPhone || '-') + '</td>' +
+        '<td>' + (c.projectName || '-') + '</td>' +
+        '<td>' + sourceLabel + '</td>' +
+        '<td><span class="badge ' + badgeClass + '">' + (PROGRESS_LABELS[progressKey] || progressKey) + '</span></td>' +
+        '<td>' + bountyBadge + ' <span class="text-gold font-heavy">¥' + (c.bountyAmount || 0) + '</span></td>' +
+        '<td class="text-muted">' + formatDate(c.createdAt) + '</td>' +
+        '<td><button class="btn btn-outline btn-sm" onclick="openUpdate(\'' + c._id + '\',\'' + nameEsc + '\',\'' + phoneEsc + '\',\'' + progressKey + '\',\'' + projEsc + '\',\'' + hunterEsc + '\')">更新进度</button></td>' +
+        '</tr>'
+    }).join('')
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--danger)">加载失败: ' + err.message + '</td></tr>'
+  }
+}
+
+function openUpdate(id, name, phone, progress, projectName, hunterId) {
+  currentClueId = id
+  selectedProgress = progress
+  document.getElementById('updateClueInfo').innerHTML =
+    '<strong>' + name + '</strong> &nbsp;' + phone + '&nbsp;&nbsp; 项目：' + projectName +
+    '&nbsp;&nbsp; 当前：<span style="color:var(--primary);font-weight:600">' + (PROGRESS_LABELS[progress] || progress) + '</span>'
+  document.getElementById('updateProgress').value = progress
+  document.getElementById('updateFeedback').value = ''
+  document.getElementById('updateFeedback').dataset.name = name
+  document.getElementById('updateFeedback').dataset.project = projectName
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'))
+  const activeBtn = document.querySelector(`.step-btn[data-key="${progress}"]`)
+  if (activeBtn) activeBtn.classList.add('active')
+  document.getElementById('signedWarning').style.display = progress === 'signed' ? '' : 'none'
+  // Set hunter link
+  const btn = document.getElementById('viewHunterBtn')
+  if (hunterId) {
+    btn.href = './hunters.html?hunterId=' + encodeURIComponent(hunterId)
+    btn.style.display = ''
+  } else {
+    btn.style.display = 'none'
+  }
+  document.getElementById('updateModal').classList.add('show')
+}
+
+function closeUpdateModal() {
+  document.getElementById('updateModal').classList.remove('show')
+  currentClueId = null
+}
+
+function applyTemplate(idx) {
+  const feedbackEl = document.getElementById('updateFeedback')
+  const name = feedbackEl.dataset.name || '客户'
+  const project = feedbackEl.dataset.project || '项目名称'
+  feedbackEl.value = TEMPLATES[idx].text.replace('【客户姓名】', name).replace('【当前进度】', project)
+  document.querySelectorAll('#templateChips .chip').forEach((c, i) => c.classList.toggle('active', i === idx))
+}
+
+async function submitUpdate() {
+  const progress = document.getElementById('updateProgress').value
+  const feedback = document.getElementById('updateFeedback').value.trim()
+  if (!progress) { showToast('请选择跟进步骤', 'error'); return }
+  if (progress === 'signed') {
+    const ok = confirm('⚠️ 确认将此线索标记为【已签约】？\n\n签约后赏金将自动激活，推荐人可立即提交结算申请，此操作不可撤销。\n\n请确认客户已完成实际签约。')
+    if (!ok) return
+  }
+  try {
+    const clueSnap = await db.collection('clues').doc(currentClueId).get()
+    const clueRow = AdminWeb.docData(clueSnap)
+    const allowed = new Set(await AdminWeb.getMyProjectIds(db, projectorId))
+    if (!clueRow || !allowed.has(clueRow.projectId)) { showToast('无权操作', 'error'); return }
+    const updateData = {
+      progress,
+      progressStatus: progress,
+      feedback,
+      feedbackTime: db.serverDate(),
+      updateTime: db.serverDate()
+    }
+    if (progress === 'signed') updateData.bountyStatus = 1
+    await db.collection('clues').doc(currentClueId).update({ $set: updateData })
+    showToast(progress === 'signed' ? '🎉 已签约！赏金已激活' : '更新成功', 'success')
+    closeUpdateModal()
+    loadClues()
+  } catch (err) { showToast('更新失败: ' + err.message, 'error') }
+}
+
+function esc(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+function formatDate(ts) {
+  if (!ts) return '-'
+  const d = new Date(ts)
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0')
+}
+
+function showToast(msg, type) {
+  const el = document.createElement('div')
+  el.className = 'toast-item ' + (type || 'info')
+  el.textContent = msg
+  document.getElementById('toast').appendChild(el)
+  setTimeout(() => el.remove(), 3000)
+}
+
+function logout() {
+  if (confirm('确认退出登录？')) { localStorage.clear(); window.location.href = './index.html' }
+}
+
+init()
+</script>
+</body>
+</html>

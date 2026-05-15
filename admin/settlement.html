@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>结算审核 · 人脉变现宝管理后台</title>
+  <link rel="stylesheet" href="./styles.css?v=tcb3">
+  <script src="./cloudbase.js?v=tcb3"></script>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="sidebar-logo-icon">💎</span>
+    <span class="sidebar-logo-title">人脉变现宝</span>
+    <span class="sidebar-logo-sub">管理后台</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" href="./dashboard.html"><span class="nav-icon">📋</span> 项目管理</a>
+    <a class="nav-item" href="./clue-manage.html"><span class="nav-icon">🔍</span> 线索管理</a>
+    <a class="nav-item active" href="./settlement.html"><span class="nav-icon">💸</span> 结算审核</a>
+    <a class="nav-item" href="./hunters.html"><span class="nav-icon">🏆</span> 人脉达人</a>
+    <a class="nav-item" href="./cooperation.html"><span class="nav-icon">🤝</span> 合作申请</a>
+  </nav>
+  <div class="sidebar-footer">
+    <span id="sidebarUser">项目方</span> · <span style="cursor:pointer;color:rgba(255,255,255,0.45)" onclick="logout()">退出</span>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">结算审核</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar" id="topbarInitial">P</div>
+      <span id="topbarName">项目方</span>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div style="background:var(--card);border-radius:16px;padding:20px 24px;margin-bottom:24px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:center">
+      <span style="font-size:14px;font-weight:600;color:var(--text-secondary)">申请状态</span>
+      <div class="chip-group">
+        <span class="chip active" onclick="filterByStatus(this, '')">全部</span>
+        <span class="chip" onclick="filterByStatus(this, 'pending')">待审核</span>
+        <span class="chip" onclick="filterByStatus(this, 'approved')">审核通过</span>
+        <span class="chip" onclick="filterByStatus(this, 'rejected')">已驳回</span>
+        <span class="chip" onclick="filterByStatus(this, 'settled')">已打款</span>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <span class="table-title">💸 结算申请列表</span>
+        <span id="settlementCount" class="text-muted" style="font-size:13px">共 0 条</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>赏金猎人（申请人）</th>
+            <th>赏金金额</th>
+            <th>赏金明细</th>
+            <th>线索数量</th>
+            <th>收款方式</th>
+            <th>备注</th>
+            <th>状态</th>
+            <th>申请时间</th>
+            <th>打款时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="settlementList">
+          <tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal" style="width:440px">
+    <div class="modal-header">
+      <span class="modal-title">驳回申请</span>
+      <span class="modal-close" onclick="closeRejectModal()">✕</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label required">驳回原因</label>
+      <textarea class="form-control" id="rejectReason" placeholder="请输入驳回原因，将发送给申请人..." rows="3"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeRejectModal()">取消</button>
+      <button class="btn btn-danger" onclick="submitReject()">确认驳回</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="width:640px;max-width:96vw">
+    <div class="modal-header">
+      <div>
+        <span class="modal-title" id="detailModalTitle">赏金明细</span>
+        <div id="detailModalSub" style="font-size:13px;color:var(--text-muted);margin-top:6px"></div>
+      </div>
+      <span class="modal-close" onclick="document.getElementById('detailModal').classList.remove('show')">✕</span>
+    </div>
+    <div id="detailModalBody" style="padding:0 8px 8px;max-height:60vh;overflow:auto"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="document.getElementById('detailModal').classList.remove('show')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="payModal">
+  <div class="modal" style="width:480px">
+    <div class="modal-header">
+      <span class="modal-title">收款信息</span>
+      <span class="modal-close" onclick="document.getElementById('payModal').classList.remove('show')">✕</span>
+    </div>
+    <div id="payModalContent" style="padding:0 8px 8px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="document.getElementById('payModal').classList.remove('show')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const ENV_ID = 'xiansuobao-7gz68w1qba1adda0'
+let app, db, auth
+let projectorId = localStorage.getItem('projectorId')
+let currentSettlementId = null
+let currentFilter = ''
+let allData = []
+let hunterMap = {}
+if (!projectorId) { window.location.href = './index.html' }
+
+const STATUS_MAP = {
+  pending:  { label: '待审核',  cls: 'badge-warning' },
+  approved: { label: '审核通过', cls: 'badge-success' },
+  rejected: { label: '已驳回',  cls: 'badge-danger' },
+  settled:  { label: '已打款',  cls: 'badge-info' }
+}
+
+async function init() {
+  app = cloudbase.init({ env: ENV_ID })
+  auth = app.auth({ persistence: 'local' })
+  db = app.database()
+  const name = localStorage.getItem('projectorName') || '项目方'
+  document.getElementById('topbarName').textContent = name
+  document.getElementById('topbarInitial').textContent = name[0] || 'P'
+  document.getElementById('sidebarUser').textContent = name
+  await auth.signInAnonymously().catch(() => {})
+  loadSettlements()
+}
+
+async function enrichHunters(list) {
+  const ids = [...new Set(list.map(s => s.hunterId).filter(Boolean))]
+  const map = {}
+  if (!ids.length) return map
+  const _ = db.command
+  for (let i = 0; i < ids.length; i += 10) {
+    const chunk = ids.slice(i, i + 10)
+    try {
+      const r = await db.collection('hunters').where({ _id: _.in(chunk) }).get()
+      ;(r.data || []).forEach(h => { map[h._id] = h })
+    } catch (e) {}
+  }
+  return map
+}
+
+async function loadSettlements() {
+  const tbody = document.getElementById('settlementList')
+  tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted)">加载中...</td></tr>'
+  try {
+    const res = await db.collection('settlements').orderBy('createTime', 'desc').limit(200).get()
+    allData = res.data || []
+    hunterMap = await enrichHunters(allData)
+    applyFilter()
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--danger)">加载失败</td></tr>'
+  }
+}
+
+function applyFilter() {
+  const filtered = currentFilter === '' ? allData : allData.filter(s => s.status === currentFilter)
+  renderList(filtered)
+}
+
+function renderList(list) {
+  const tbody = document.getElementById('settlementList')
+  document.getElementById('settlementCount').textContent = '共 ' + list.length + ' 条'
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted)">暂无数据</td></tr>'
+    return
+  }
+  tbody.innerHTML = list.map(s => {
+    const statusKey = s.status || 'pending'
+    const st = STATUS_MAP[statusKey] || STATUS_MAP.pending
+    let payCell = '-'
+    if (s.payType === 'wechat') payCell = '<span style="cursor:pointer;color:var(--primary);font-size:13px" onclick="showPay(\'' + s._id + '\')">微信 查看收款码</span>'
+    else if (s.payType === 'alipay') payCell = '<span style="cursor:pointer;color:var(--primary);font-size:13px" onclick="showPay(\'' + s._id + '\')">支付宝 查看收款码</span>'
+    else if (s.payType === 'bank') payCell = '<span style="cursor:pointer;color:var(--primary);font-size:13px" onclick="showPay(\'' + s._id + '\')">银行 查看账户</span>'
+    let actions = '-'
+    if (statusKey === 'pending') {
+      actions = '<div class="d-flex gap-8"><button class="btn btn-danger btn-sm" onclick="openReject(\'' + s._id + '\')">驳回</button><button class="btn btn-success btn-sm" onclick="approve(\'' + s._id + '\')">通过</button></div>'
+    } else if (statusKey === 'approved') {
+      actions = '<button class="btn btn-gold btn-sm" onclick="markSettled(\'' + s._id + '\')">确认已打款</button>'
+    } else if (statusKey === 'settled') {
+      actions = '<span class="text-success" style="font-size:13px">✓ 已完成</span>'
+    }
+    const h = s.hunterId ? hunterMap[s.hunterId] : null
+    const hunterCell = h
+      ? '<div><strong>' + escHtml(h.nickName || '微信用户') + '</strong><div style="font-size:11px;color:var(--text-muted);margin-top:2px;font-family:monospace">' + escHtml(String(s.hunterId).slice(0, 12)) + '…</div><a href="./hunters.html?hunterId=' + encodeURIComponent(s.hunterId) + '" style="font-size:12px;color:var(--primary)">档案</a></div>'
+      : '<code style="font-size:11px">' + escHtml(s.hunterId || '-') + '</code>'
+    return '<tr>' +
+      '<td>' + hunterCell + '</td>' +
+      '<td><span class="text-gold font-heavy" style="font-size:18px">¥' + (s.amount || 0) + '</span></td>' +
+      '<td><button type="button" class="btn btn-outline btn-sm" onclick="showBountyDetail(\'' + s._id + '\')">查看</button></td>' +
+      '<td>' + (s.clueCount || (s.clueIds && s.clueIds.length) || '-') + ' 条</td>' +
+      '<td>' + payCell + '</td>' +
+      '<td class="text-muted">' + (s.remark || '-') + '</td>' +
+      '<td><span class="badge ' + st.cls + '">' + st.label + '</span>' + (s.rejectReason ? '<div style="font-size:12px;color:var(--danger);margin-top:4px">' + s.rejectReason + '</div>' : '') + '</td>' +
+      '<td class="text-muted">' + formatDate(pickApplyTimeMs(s)) + '</td>' +
+      '<td class="text-muted">' + formatDate(pickSettleTimeMs(s)) + '</td>' +
+      '<td>' + actions + '</td>' +
+      '</tr>'
+  }).join('')
+}
+
+function filterByStatus(el, status) {
+  document.querySelectorAll('.chip-group .chip').forEach(c => c.classList.remove('active'))
+  el.classList.add('active')
+  currentFilter = status
+  applyFilter()
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+}
+
+function bountyStatusLabel(v) {
+  const n = Number(v)
+  if (n === 2) return '<span class="badge badge-info">已结算</span>'
+  if (n === 1) return '<span class="badge badge-success">待结算</span>'
+  return '<span class="badge badge-muted">未激活</span>'
+}
+
+async function fetchCluesByIds(ids) {
+  if (!ids || !ids.length) return []
+  const _ = db.command
+  const chunks = []
+  for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10))
+  const rows = await Promise.all(chunks.map(ch => db.collection('clues').where({ _id: _.in(ch) }).get()))
+  return rows.flatMap(r => r.data || [])
+}
+
+async function showBountyDetail(id) {
+  const s = allData.find(x => x._id === id)
+  if (!s) return
+  const ids = s.clueIds || []
+  const hunterLine = s.hunterId
+    ? '推荐人：<code style="font-size:12px">' + escHtml(s.hunterId) + '</code> · <a href="./hunters.html?hunterId=' + encodeURIComponent(s.hunterId) + '" style="color:var(--primary)">达人档案</a>'
+    : '推荐人：-'
+  document.getElementById('detailModalTitle').textContent = '赏金明细 · 合计 ¥' + (s.amount || 0)
+  document.getElementById('detailModalSub').innerHTML = hunterLine + ' · 赏金池汇总（明细含项目来源）'
+  document.getElementById('detailModalBody').innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:24px">加载中...</p>'
+  document.getElementById('detailModal').classList.add('show')
+  try {
+    const clues = await fetchCluesByIds(ids)
+    const map = {}
+    clues.forEach(c => { map[c._id] = c })
+    const ordered = ids.map(cid => map[cid]).filter(Boolean)
+    let body = ''
+    if (!ordered.length) {
+      body = '<p style="text-align:center;color:var(--text-muted);padding:24px">暂无线索记录</p>'
+    } else {
+      const sum = ordered.reduce((a, c) => a + (c.bountyAmount || 0), 0)
+      body = '<p style="font-size:13px;color:var(--text-secondary);margin:0 0 12px">条数 ' + ordered.length + ' · 明细合计 ¥' + sum + '</p>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:var(--bg);text-align:left">' +
+        '<th style="padding:10px 8px">客户</th><th style="padding:10px 8px">手机</th><th style="padding:10px 8px">项目</th>' +
+        '<th style="padding:10px 8px">赏金</th><th style="padding:10px 8px">状态</th></tr></thead><tbody>' +
+        ordered.map(c =>
+          '<tr style="border-bottom:1px solid var(--border)">' +
+          '<td style="padding:10px 8px">' + escHtml(c.customerName || '-') + '</td>' +
+          '<td style="padding:10px 8px;font-family:monospace">' + escHtml(c.customerPhone || '-') + '</td>' +
+          '<td style="padding:10px 8px">' + escHtml(c.projectName || '-') + '</td>' +
+          '<td style="padding:10px 8px" class="text-gold font-heavy">¥' + (c.bountyAmount || 0) + '</td>' +
+          '<td style="padding:10px 8px">' + bountyStatusLabel(c.bountyStatus) + '</td></tr>'
+        ).join('') + '</tbody></table>'
+    }
+    document.getElementById('detailModalBody').innerHTML = body
+  } catch (e) {
+    document.getElementById('detailModalBody').innerHTML = '<p style="color:var(--danger);padding:16px">加载失败</p>'
+  }
+}
+
+async function showPay(id) {
+  const s = allData.find(x => x._id === id)
+  if (!s) return
+  let html = ''
+  if (s.payType === 'wechat') {
+    html = '<div style="text-align:center;padding:16px"><p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px">微信收款二维码</p>'
+    if (s.wechatQrUrl) {
+      try {
+        const res = await app.getTempFileURL({ fileList: [s.wechatQrUrl] })
+        html += '<img src="' + res.fileList[0].tempFileURL + '" style="max-width:240px;border-radius:12px;border:1px solid #eee">'
+      } catch(e) { html += '<p style="color:var(--danger)">图片加载失败</p>' }
+    } else { html += '<p style="color:var(--text-muted)">未上传二维码</p>' }
+    html += '</div>'
+  } else if (s.payType === 'alipay') {
+    html = '<div style="text-align:center;padding:16px"><p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px">支付宝收款二维码</p>'
+    if (s.alipayQrUrl) {
+      try {
+        const res = await app.getTempFileURL({ fileList: [s.alipayQrUrl] })
+        html += '<img src="' + res.fileList[0].tempFileURL + '" style="max-width:240px;border-radius:12px;border:1px solid #eee">'
+      } catch(e) { html += '<p style="color:var(--danger)">图片加载失败</p>' }
+    } else { html += '<p style="color:var(--text-muted)">未上传二维码</p>' }
+    html += '</div>'
+  } else if (s.payType === 'bank') {
+    html = '<div style="padding:16px"><div style="display:grid;gap:12px">' +
+      '<div style="background:var(--bg);border-radius:10px;padding:12px 16px"><div style="font-size:12px;color:var(--text-muted)">开户银行</div><div style="font-size:15px;font-weight:600;margin-top:4px">' + (s.bankName || '-') + '</div></div>' +
+      '<div style="background:var(--bg);border-radius:10px;padding:12px 16px"><div style="font-size:12px;color:var(--text-muted)">卡号</div><div style="font-size:15px;font-weight:600;margin-top:4px;letter-spacing:2px">' + (s.bankCard || '-') + '</div></div>' +
+      '<div style="background:var(--bg);border-radius:10px;padding:12px 16px"><div style="font-size:12px;color:var(--text-muted)">持卡人</div><div style="font-size:15px;font-weight:600;margin-top:4px">' + (s.bankHolder || '-') + '</div></div>' +
+      '</div></div>'
+  }
+  document.getElementById('payModalContent').innerHTML = html
+  document.getElementById('payModal').classList.add('show')
+}
+
+async function approve(id) {
+  if (!confirm('确认通过此结算申请？')) return
+  try {
+    await db.collection('settlements').doc(id).update({ $set: { status: 'approved', updateTime: db.serverDate() } })
+    showToast('审核通过', 'success')
+    loadSettlements()
+  } catch (err) { showToast('操作失败', 'error') }
+}
+
+function openReject(id) {
+  currentSettlementId = id
+  document.getElementById('rejectReason').value = ''
+  document.getElementById('rejectModal').classList.add('show')
+}
+
+function closeRejectModal() {
+  document.getElementById('rejectModal').classList.remove('show')
+  currentSettlementId = null
+}
+
+async function refundHunterPool(hunterId, amt) {
+  const n = Math.floor(Number(amt) || 0)
+  if (!hunterId || n <= 0) return
+  const r = await db.collection('hunters').doc(hunterId).get()
+  let h = r.data
+  if (Array.isArray(h)) h = h[0]
+  h = h || {}
+  const next = Math.max(0, Number(h.bountyPool) || 0) + n
+  await db.collection('hunters').doc(hunterId).update({ $set: { bountyPool: next, updateTime: db.serverDate() } })
+}
+
+async function submitReject() {
+  const reason = document.getElementById('rejectReason').value.trim()
+  if (!reason) { showToast('请填写驳回原因', 'error'); return }
+  try {
+    const sid = currentSettlementId
+    const sr = await db.collection('settlements').doc(sid).get()
+    let s = sr.data
+    if (Array.isArray(s)) s = s[0]
+    await db.collection('settlements').doc(sid).update({ $set: { status: 'rejected', rejectReason: reason, updateTime: db.serverDate() } })
+    if (s && s.hunterId) await refundHunterPool(s.hunterId, s.amount)
+    showToast('已驳回', 'success')
+    closeRejectModal()
+    loadSettlements()
+  } catch (err) { showToast('操作失败', 'error') }
+}
+
+async function markSettled(id) {
+  if (!confirm('确认已完成打款？（赏金已在申请时从达人资金池扣除，此处仅标记状态）')) return
+  try {
+    const settlementRes = await db.collection('settlements').doc(id).get()
+    let settlement = settlementRes.data
+    if (Array.isArray(settlement)) settlement = settlement[0]
+    if (!settlement) { showToast('记录不存在', 'error'); return }
+    const now = db.serverDate()
+    await db.collection('settlements').doc(id).update({ $set: { status: 'settled', settleTime: now, settledAt: now, settleAtMs: Date.now(), updateTime: now } })
+    showToast('打款完成', 'success')
+    loadSettlements()
+  } catch (err) { showToast('操作失败: ' + err.message, 'error') }
+}
+
+function toTimeMs(ts) {
+  if (ts == null || ts === '') return NaN
+  if (ts instanceof Date) return ts.getTime()
+  if (typeof ts === 'number') {
+    const n = ts > 1e12 ? ts : ts * 1000
+    return n > 0 ? n : NaN
+  }
+  if (typeof ts === 'string') {
+    const m = new Date(ts).getTime()
+    return isNaN(m) || m <= 0 ? NaN : m
+  }
+  if (typeof ts === 'object' && ts !== null) {
+    if (typeof ts.getTime === 'function') {
+      try {
+        const m = ts.getTime()
+        if (typeof m === 'number' && !isNaN(m) && m > 0) return m
+      } catch (e) {}
+    }
+    if (typeof ts.toMillis === 'function') {
+      try {
+        const m = ts.toMillis()
+        if (typeof m === 'number' && !isNaN(m) && m > 0) return m
+      } catch (e) {}
+    }
+    if (typeof ts.toDate === 'function') {
+      try {
+        const d = ts.toDate()
+        const m = d instanceof Date ? d.getTime() : NaN
+        return m > 0 ? m : NaN
+      } catch (e) {}
+    }
+    if (ts.$date != null) {
+      if (typeof ts.$date === 'string') {
+        const m = new Date(ts.$date).getTime()
+        return Number.isFinite(m) && m > 0 ? m : NaN
+      }
+      const n = Number(ts.$date)
+      return Number.isFinite(n) && n > 0 ? n : NaN
+    }
+    if (ts.val != null && typeof ts.val === 'number' && ts.val > 0) return ts.val
+    if (ts.offset != null && typeof ts.offset === 'number' && ts.offset > 0) return ts.offset
+    if (ts._seconds != null) {
+      const n = Number(ts._seconds) * 1000
+      return n > 0 ? n : NaN
+    }
+    if (ts.seconds != null) {
+      const n = Number(ts.seconds) * 1000
+      return n > 0 ? n : NaN
+    }
+  }
+  return NaN
+}
+
+function pickSettleTimeMs(s) {
+  if (!s) return NaN
+  const n = Number(s.settleAtMs)
+  if (Number.isFinite(n) && n > 0) return n
+  return toTimeMs(s.settleTime || s.settledAt || s.paidAt)
+}
+
+function pickApplyTimeMs(s) {
+  if (!s) return NaN
+  const a = Number(s.submitAt)
+  if (Number.isFinite(a) && a > 0) return a > 1e12 ? a : a * 1000
+  return toTimeMs(s.createTime || s.createdAt || s.applyTime)
+}
+
+function formatDate(ts) {
+  const ms = typeof ts === 'number' && Number.isFinite(ts) ? ts : toTimeMs(ts)
+  if (!Number.isFinite(ms) || ms <= 0) return '-'
+  const d = new Date(ms)
+  if (isNaN(d.getTime())) return '-'
+  const y = d.getFullYear()
+  const mo = d.getMonth() + 1
+  const day = d.getDate()
+  const hh = d.getHours()
+  const mm = d.getMinutes()
+  if (!Number.isFinite(y) || !Number.isFinite(mo) || y < 1971) return '-'
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(day).padStart(2, '0') + ' ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0')
+}
+
+function showToast(msg, type) {
+  const el = document.createElement('div')
+  el.className = 'toast-item ' + (type || 'info')
+  el.textContent = msg
+  document.getElementById('toast').appendChild(el)
+  setTimeout(() => el.remove(), 3000)
+}
+
+function logout() {
+  if (confirm('确认退出登录？')) { localStorage.clear(); window.location.href = './index.html' }
+}
+
+init()
+</script>
+</body>
+</html>
